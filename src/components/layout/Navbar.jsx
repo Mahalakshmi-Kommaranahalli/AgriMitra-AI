@@ -19,7 +19,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { SCHEDULED_LANGUAGES } from '../../languages/languagesData';
 
-export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth }) => {
+export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoiceTour }) => {
   const { 
     userRole, 
     setUserRole, 
@@ -168,8 +168,22 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth }) => {
               </button>
             </nav>
 
-            {/* Right Controls: Language Dropdown, Role Switcher, Wallet/Points, Profile & List Action */}
+            {/* Right Controls: Voice Guide Tour, Language Dropdown, Role Switcher, Wallet/Points, Profile & List Action */}
             <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+
+              {/* Quick Voice Tour Trigger */}
+              {onOpenVoiceTour && (
+                <button
+                  onClick={onOpenVoiceTour}
+                  className="flex items-center space-x-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-bold transition-all shadow-xs cursor-pointer hover:scale-103"
+                  title="5-Step Audio Tour for Farmers"
+                >
+                  <span className="text-xs">🎧</span>
+                  <span className="hidden sm:inline font-bold">
+                    {currentLanguage === 'kn' ? 'ಧ್ವನಿ ಗೈಡ್' : currentLanguage === 'hi' ? 'आवाज गाइड' : 'Voice Guide'}
+                  </span>
+                </button>
+              )}
 
               {/* Compact Language Selector Dropdown */}
               <div className="relative" ref={langDropdownRef}>

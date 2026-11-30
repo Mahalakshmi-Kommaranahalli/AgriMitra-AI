@@ -44,13 +44,29 @@ Farmers across India face persistent structural challenges:
 2. **Direct Produce Marketplace:** Verified farmers list harvested crops (Wheat, Paddy, Tomato, Onion, Cotton, Soybean, Mustard, Sugarcane) with quality grades, moisture levels, harvest dates, and reserve prices.
 3. **Stock Market-Style Live Bidding:** Live order book depth ladder where verified institutional buyers (ITC, Cargill, Adani, Reliance Retail) submit competitive bids in real time.
 4. **Instant Bid Acceptance & Trade Settlement:** Farmers compare buyer profiles and bids; accepting a bid closes the lot and generates an official GST-exempt settlement invoice.
-5. **Multilingual Voice AI Assistant:** Conversational AI supporting all **22 Constitutionally Scheduled Indian Languages** (with English as default and Kannada as 2nd priority), powered by Web Speech STT/TTS.
+5. **Voice-First AI Assistant & Spoken Guide (Low-Literacy Friendly):** Dedicated Kisan Voice Assistant for farmers with limited smartphone or reading experience. Speaks step-by-step in native regional languages (English, Kannada, Hindi, Telugu, Tamil, and all 22 scheduled languages), guides where to click, executes voice commands, and offers an interactive 5-step audio tour.
 6. **Farmer Loyalty Credits & Reward Points:** Farmers earn loyalty points on every listing and trade, redeemable for discounts on tractors, irrigation systems, and fertilizers.
 7. **Agricultural Equipment Store:** Integrated marketplace offering manufacturer-backed discounts on Mahindra Tractors, Jain Drip Irrigation, IFFCO Nano Fertilizers, and AgriBot Drones.
 8. **APMC Mandi Intelligence & Price Forecasting:** Real-time commodity stock ticker and hybrid ML price prediction curves trained on Agmarknet datasets.
 9. **Buyer Prepaid Digital Wallet:** Secure escrow wallet ensuring buyers have proven liquidity before bidding, with sandbox top-up (UPI / NetBanking / Cards) and transaction history.
 10. **Smart Logistics & Transport Booking:** Direct farm-to-mandi freight booking with route distance calculator, transparent per-km rate comparison, instant vehicle booking (Mini Truck, Tata 407, Heavy Multi-Axle, Cold Reefer), and live GPS shipment tracking with driver loading OTP.
 11. **Admin Governance & Escrow Audit:** Centralized monitoring of active auction lots, escrow liquidity, settled contracts, and dispute management.
+
+---
+
+### 🎙️ 2.1 Voice-First AI Assistant for Farmers (Low Digital Literacy Support)
+
+AgriMitra AI recognizes that many rural farmers in India have limited education or smartphone literacy. The platform is engineered to be **voice-first**:
+- **Voice-Guided Navigation:** Explains every section of the platform in simple spoken terms. A prominent **"🔊 Explain This Page"** button gives spoken instructions on what to do and where to click.
+- **Kisan Spoken Voice Bar:** Prominently placed at the top of the screen with a large high-contrast microphone button and real-time audio wave animation.
+- **Interactive 5-Step Audio Tour:** Walks beginner farmers through:
+  1. *100% Free Registration* (No charges, OTP verification)
+  2. *List Your Crop Harvest* (Quantity, floor price, crop type)
+  3. *Watch Live Bids Compete* (Real-time price competition by ITC, Adani, Cargill)
+  4. *Accept Best Bid & Get Paid* (Immediate payout from prepaid buyer wallet, 0% commission)
+  5. *Book Farm-Gate Pickup Truck* (Bolero pickup or Tata 407 with GPS tracking)
+- **Voice Commands:** Spoken instructions automatically trigger app actions (e.g. saying *"List my crop"* or *"ಹೊಸ ಬೆಳೆ ಸೇರಿಸಿ"* opens the listing form; saying *"Take me to bidding"* or *"ಲೈವ್ ಬಿಡ್ಡಿಂಗ್"* navigates to the live auction hall).
+- **Phonetic Speech Normalization & Error Guidance:** Employs smart phonetic normalizers to correct common speech-to-text misrecognitions and provides friendly spoken guidance whenever mistakes or background noise occur.
 
 ---
 
@@ -122,7 +138,10 @@ AgriMitra-AI/
 │   └── favicon.ico
 ├── src/                        # Complete Frontend Application
 │   ├── components/
-│   │   ├── ai/                 # Multilingual AI Voice Assistant widget
+│   │   ├── ai/                 # Voice-First Assistant, Kisan Voice Bar & Audio Tour Modal
+│   │   │   ├── AIAssistantWidget.jsx
+│   │   │   ├── KisanVoiceGuideBar.jsx
+│   │   │   └── VoiceTutorialModal.jsx
 │   │   ├── auth/               # Mobile OTP digital registration modal
 │   │   ├── bidding/            # Stock-market live bidding room & order book
 │   │   ├── buyer/              # Buyer prepaid digital wallet interface

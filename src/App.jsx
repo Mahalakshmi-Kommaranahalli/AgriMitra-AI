@@ -13,6 +13,8 @@ import { BuyerWalletModal } from './components/buyer/BuyerWalletModal';
 import { ReceiptModal } from './components/common/ReceiptModal';
 import { AuthModal } from './components/auth/AuthModal';
 import { AIAssistantWidget } from './components/ai/AIAssistantWidget';
+import { KisanVoiceGuideBar } from './components/ai/KisanVoiceGuideBar';
+import { VoiceTutorialModal } from './components/ai/VoiceTutorialModal';
 import { CheckCircle, AlertCircle, Info, Sprout } from 'lucide-react';
 
 export const App = () => {
@@ -21,6 +23,21 @@ export const App = () => {
   const [isNewListingModalOpen, setIsNewListingModalOpen] = useState(false);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isVoiceTutorialOpen, setIsVoiceTutorialOpen] = useState(false);
+
+  const handleTutorialAction = (actionType) => {
+    if (actionType === 'OPEN_AUTH_MODAL') {
+      setIsAuthModalOpen(true);
+    } else if (actionType === 'OPEN_LISTING_MODAL') {
+      setIsNewListingModalOpen(true);
+    } else if (actionType === 'NAVIGATE_BIDDING') {
+      setActiveTab('BIDDING');
+    } else if (actionType === 'NAVIGATE_LOGISTICS') {
+      setActiveTab('LOGISTICS');
+    } else if (actionType === 'NAVIGATE_MARKET') {
+      setActiveTab('MARKET');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans w-full max-w-full overflow-x-hidden">
@@ -33,6 +50,15 @@ export const App = () => {
         onOpenWallet={() => setIsWalletModalOpen(true)}
         onOpenNewListing={() => setIsNewListingModalOpen(true)}
         onOpenAuth={() => setIsAuthModalOpen(true)}
+        onOpenVoiceTour={() => setIsVoiceTutorialOpen(true)}
+      />
+
+      {/* 3. Kisan Spoken Voice Navigation Bar */}
+      <KisanVoiceGuideBar 
+        onOpenVoiceTour={() => setIsVoiceTutorialOpen(true)}
+        onOpenListingModal={() => setIsNewListingModalOpen(true)}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenWalletModal={() => setIsWalletModalOpen(true)}
       />
 
       {/* 3. Floating Notification Toast */}
@@ -132,7 +158,18 @@ export const App = () => {
 
       <ReceiptModal />
 
-      <AIAssistantWidget />
+      <VoiceTutorialModal
+        isOpen={isVoiceTutorialOpen}
+        onClose={() => setIsVoiceTutorialOpen(false)}
+        onExecuteAction={handleTutorialAction}
+      />
+
+      <AIAssistantWidget 
+        onOpenVoiceTour={() => setIsVoiceTutorialOpen(true)}
+        onOpenListingModal={() => setIsNewListingModalOpen(true)}
+        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onOpenWalletModal={() => setIsWalletModalOpen(true)}
+      />
 
     </div>
   );

@@ -1,0 +1,551 @@
+// Voice-First Guide & Spoken Navigation Engine for Farmers with Limited Smartphone Experience
+// Supports: English, Kannada (ಕನ್ನಡ), Hindi (हिन्दी), Telugu (తెలుగు), Tamil (தமிழ்)
+
+export const PAGE_GUIDES = {
+  MARKET: {
+    en: {
+      title: "Direct Produce Marketplace",
+      summary: "Here you can see crops listed by farmers across India. To list and sell your own harvest directly to companies with 0% commission, click the green 'List New Crop Produce' button at the top.",
+      audioText: "Welcome to the mandi trading floor. Here you can see crops listed across India. To sell your harvest without any middleman commission, tap the green button to list your crop, or simply tell me, 'List my crop'."
+    },
+    kn: {
+      title: "ನೇರ ರೈತ ಮಾರುಕಟ್ಟೆ",
+      summary: "ಇಲ್ಲಿ ಭಾರತದಾದ್ಯಂತ ರೈತರು ನಮೂದಿಸಿದ ಬೆಳೆಗಳನ್ನು ನೋಡಬಹುದು. ಮಧ್ಯವರ್ತಿಗಳಿಲ್ಲದೆ ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಕಂಪನಿಗಳಿಗೆ ಮಾರಾಟ ಮಾಡಲು ಮೇಲಿನ ಹಸಿರು 'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ' ಬಟನ್ ಒತ್ತಿ.",
+      audioText: "ನೇರ ಮಾರುಕಟ್ಟೆಗೆ ಸುಸ್ವಾಗತ. ಇಲ್ಲಿ ಮಧ್ಯವರ್ತಿಗಳಿಲ್ಲದೆ ಶೂನ್ಯ ಕಮಿಷನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಮಾರಾಟ ಮಾಡಬಹುದು. ಬೆಳೆ ಸೇರಿಸಲು ಮೇಲಿನ ಹಸಿರು ಬಟನ್ ಒತ್ತಿ, ಅಥವಾ 'ಹೊಸ ಬೆಳೆ ಸೇರಿಸಿ' ಎಂದು ನನಗೆ ಧ್ವನಿ ನೀಡಿ."
+    },
+    hi: {
+      title: "प्रत्यक्ष किसान मंडी",
+      summary: "यहाँ देश भर की फसलें दिखाई देती हैं। अपनी फसल को बिना किसी दलाली के सीधे बड़ी कंपनियों को बेचने के लिए ऊपर दिए गए हरे बटन 'नई फसल दर्ज करें' पर क्लिक करें।",
+      audioText: "नमस्ते किसान भाई! यहाँ आप अपनी फसल बिना किसी बिचौलिए के सीधे बेच सकते हैं। फसल जोड़ने के लिए ऊपर दिए गए हरे बटन को दबाएं या बोलें 'फसल बेचनी है'।"
+    },
+    te: {
+      title: "రైతు మార్కెట్",
+      summary: "ఇక్కడ మీరు భారతదేశం అంతటా రైతులు నమోదు చేసిన పంటలను చూడవచ్చు. మీ పంటను దళారులు లేకుండా నేరుగా అమ్మడానికి పైనున్న ఆకుపచ్చ బటన్‌ను క్లిక్ చేయండి.",
+      audioText: "రైతు బంధువులకు స్వాగతం! ఎటువంటి కమీషన్ లేకుండా మీ పంటను నేరుగా కంపెనీలకు అమ్మడానికి ఆకుపచ్చ బటన్ నొక్కండి."
+    },
+    ta: {
+      title: "நேரடி உழவர் சந்தை",
+      summary: "இங்கு இடைத்தரகர்கள் இல்லாமல் 0% கமிஷனில் உங்கள் பயிர்களை நேரடியாக நிறுவனங்களுக்கு விற்கலாம்.",
+      audioText: "வணக்கம் விவசாய தோழரே! இடைத்தரகர் இன்றி உங்கள் விளைபொருளை விற்க மேலே உள்ள பச்சை பொத்தானை அழுத்தவும்."
+    }
+  },
+
+  BIDDING: {
+    en: {
+      title: "Live Stock-Market Bidding Floor",
+      summary: "This is the live bidding floor. Multiple verified institutional buyers like ITC, Cargill, and Adani compete by offering higher prices for your crops. When you see a price you like, click 'Accept & Finalize Deal' to lock in the payment.",
+      audioText: "You are in the live bidding room. Watch companies compete like a stock market to offer the highest price for your crops. You have full control. Click Accept Bid whenever you are happy with the price."
+    },
+    kn: {
+      title: "ಲೈವ್ ಷೇರುಪೇಟೆ ಶೈಲಿಯ ಬಿಡ್ಡಿಂಗ್ ಹಾಲ್",
+      summary: "ಇದು ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಕೋಣೆ. ITC, ಅದಾನಿ, ರಿಲಯನ್ಸ್ ಮುಂತಾದ ಕಂಪನಿಗಳು ನಿಮ್ಮ ಬೆಳೆಗೆ ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಒಬ್ಬರಿಗಿಂತ ಒಬ್ಬರು ಹೆಚ್ಚಿನ ಬೆಲೆ ಬಿಡ್ ಮಾಡುತ್ತವೆ. ಉತ್ತಮ ಬೆಲೆ ಬಂದಾಗ 'Accept Bid' ಒತ್ತಿ ಹಣ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
+      audioText: "ಲೈವ್ ಹರಾಜು ಕೋಣೆಗೆ ಸುಸ್ವಾಗತ. ಕಂಪನಿಗಳು ನಿಮ್ಮ ಬೆಳೆಗೆ ಹೆಚ್ಚಿನ ಬೆಲೆ ನೀಡಲು ಸ್ಪರ್ಧಿಸುತ್ತಿವೆ. ನಿಮಗೆ ಇಷ್ಟವಾದ ಬೆಲೆ ಬಂದಾಗ 'Accept Bid' ಬಟನ್ ಒತ್ತಿ ತಕ್ಷಣ ಸೌದಾ ಮುಗಿಸಿ."
+    },
+    hi: {
+      title: "लाइव स्टॉक-स्टाइल बोली कक्ष",
+      summary: "यह लाइव बोली कक्ष है। यहाँ आईटीसी, अडानी और कारगिल जैसी कंपनियां आपकी फसल पर ऊंची बोलियां लगाती हैं। सही दाम मिलने पर 'Accept Bid' पर क्लिक करें।",
+      audioText: "यह लाइव बोली कक्ष है। यहाँ बड़ी कंपनियां आपकी फसल के लिए अधिक भाव की होड़ करती हैं। जैसे ही मनपसंद भाव मिले, आप बोली स्वीकार कर सकते हैं।"
+    },
+    te: {
+      title: "లైవ్ బిడ్డింగ్ హాల్",
+      summary: "ఇక్కడ కంపెనీలు మీ పంటపై పోటీపడి ఎక్కువ ధర బిడ్ చేస్తాయి. నచ్చిన ధరకు 'Accept Bid' నొక్కండి.",
+      audioText: "లైవ్ బిడ్డింగ్ గదికి స్వాగతం. కంపెనీలు ఇచ్చే గరిష్ట ధరను పరిశీలించి మీరు అంగీకరించవచ్చు."
+    },
+    ta: {
+      title: "நேரடி ஏல அறை",
+      summary: "இங்கு நிறுவனங்கள் போட்டி போட்டு உங்கள் பயிருக்கு அதிக விலை கொடுப்பார்கள். சிறந்த விலையை நீங்கள் ஏற்கலாம்.",
+      audioText: "நிறுவனங்களின் நேரடி ஏலங்களை ஒப்பிட்டு நீங்கள் சிறந்த விலையை ஏற்கலாம்."
+    }
+  },
+
+  LOGISTICS: {
+    en: {
+      title: "Smart Logistics & Transport Booking",
+      summary: "Need to carry your harvest to the mandi? Compare pickup trucks, calculate exact road distance and tolls, book a verified vehicle, and track the driver in real time using GPS.",
+      audioText: "Need to transport your crop to the mandi? Here you can book a pickup truck or tractor with GPS tracking starting at 18 Rupees per kilometer. Say 'Book transport' or tap the book button."
+    },
+    kn: {
+      title: "ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಾರಿಗೆ & ವಾಹನ ಬುಕಿಂಗ್",
+      summary: "ನಿಮ್ಮ ಫಸಲನ್ನು ಮಂಡಿಗೆ ಸಾಗಿಸಬೇಕೆ? ಇಲ್ಲಿ ಮಹೀಂದ್ರಾ ಬೊಲೆರೊ ಪಿಕಪ್ ಅಥವಾ ಟಾಟಾ 407 ಲಾರಿಯನ್ನು ನೇರವಾಗಿ ಬುಕ್ ಮಾಡಬಹುದು ಮತ್ತು ಲೈವ್ ಜಿಪಿಎಸ್ ಮೂಲಕ ಟ್ರ್ಯಾಕ್ ಮಾಡಬಹುದು.",
+      audioText: "ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ಮಂಡಿಗೆ ಸಾಗಿಸಲು ಇಲ್ಲಿ ಪಿಕಪ್ ವಾಹನ ಅಥವಾ ಟ್ರಕ್ ಬುಕ್ ಮಾಡಬಹುದು. ಲೈವ್ ಜಿಪಿಎಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಇರುತ್ತದೆ. ಬುಕ್ ಮಾಡಲು ಬಟನ್ ಒತ್ತಿ."
+    },
+    hi: {
+      title: "स्मार्ट कृषि ट्रांसपोर्ट व वाहन बुकिंग",
+      summary: "खेत से मंडी तक फसल ले जाने के लिए वाहन खोजें, भाड़े की तुलना करें, दूरी मापें और जीपीएस ट्रैकिंग के साथ गाड़ी बुक करें।",
+      audioText: "अपनी फसल को खेत से मंडी तक ले जाने के लिए यहाँ बोलेरो पिकअप या ट्रक बुक करें। दूरी और भाड़े का हिसाब पारदर्शी है।"
+    },
+    te: {
+      title: "స్మార్ట్ రవాణా బుకింగ్",
+      summary: "పంటను మార్కెట్‌కు తరలించడానికి వాహనాలను బుక్ చేసుకోండి మరియు లైవ్ ట్రాక్ చేయండి.",
+      audioText: "పంటను రవాణా చేయడానికి ఇక్కడ మీరు ట్రాన్స్‌పోర్ట్ వాహనాలను బుక్ చేసుకోవచ్చు."
+    },
+    ta: {
+      title: "ஸ்மார்ட் போக்குவரத்து முன்பதிவு",
+      summary: "உங்கள் விளைபொருட்களை மண்டிக்கு எடுத்துச் செல்ல வாகனங்களை முன்பதிவு செய்யுங்கள்.",
+      audioText: "விளைபொருளை சந்தைக்கு கொண்டு செல்ல இங்கு சரக்கு வாகனங்களை பதிவு செய்யலாம்."
+    }
+  },
+
+  STORE: {
+    en: {
+      title: "Agricultural Equipment & Loyalty Store",
+      summary: "Redeem the loyalty reward points you earned by selling crops to get massive company-sponsored discounts on Mahindra tractors, Jain drip irrigation, and IFFCO fertilizers.",
+      audioText: "Welcome to the farmer rewards store. Use your loyalty credits here for big discounts on tractors, drip pipes, and fertilizers."
+    },
+    kn: {
+      title: "ಕೃಷಿ ಉಪಕರಣಗಳು & ರಿವಾರ್ಡ್ ಅಂಗಡಿ",
+      summary: "ಬೆಳೆ ಮಾರಾಟ ಮಾಡಿ ನೀವು ಗಳಿಸಿದ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳನ್ನು ಮಹೀಂದ್ರಾ ಟ್ರ್ಯಾಕ್ಟರ್, ಜೈನ್ ಹನಿ ನೀರಾವರಿ ಮತ್ತು ಇಫ್ಕೋ ರಸಗೊಬ್ಬರಗಳ ಮೇಲೆ ರಿಯಾಯಿತಿ ಪಡೆಯಲು ಬಳಸಿ.",
+      audioText: "ಕೃಷಿ ಉಪಕರಣ ಅಂಗಡಿಗೆ ಸುಸ್ವಾಗತ. ನೀವು ಗಳಿಸಿದ ಅಂಕಗಳನ್ನು ಬಳಸಿ ಟ್ರ್ಯಾಕ್ಟರ್ ಹಾಗೂ ರಸಗೊಬ್ಬರಗಳ ಮೇಲೆ ವಿಶೇಷ ರಿಯಾಯಿತಿ ಪಡೆಯಿರಿ."
+    },
+    hi: {
+      title: "कृषि उपकरण व रिवॉर्ड स्टोर",
+      summary: "फसल बेचकर कमाए गए रिवॉर्ड अंकों का उपयोग करें और महिंद्रा ट्रैक्टर, ड्रिप सिंचाई और इफको उर्वरकों पर भारी छूट पाएं।",
+      audioText: "यहाँ अपने रिवॉर्ड पॉइंट्स का उपयोग करके महिंद्रा ट्रैक्टर और खाद पर विशेष छूट प्राप्त करें।"
+    },
+    te: {
+      title: "వ్యవసాయ పరికరాల స్టోర్",
+      summary: "మీ రివార్డ్ పాయింట్లను ఉపయోగించి ట్రాక్టర్లు మరియు ఎరువులపై రాయితీలు పొందండి.",
+      audioText: "మీ పాయింట్లతో వ్యవసాయ పనిముట్లు మరియు ఎరువులపై రాయితీ పొందండి."
+    },
+    ta: {
+      title: "விவசாய உபகரணங்கள் கடை",
+      summary: "உங்கள் ரிவார்டு புள்ளிகளைப் பயன்படுத்தி டிராக்டர்கள் மற்றும் உரங்களுக்கு தள்ளுபடி பெறுங்கள்.",
+      audioText: "உங்கள் புள்ளிகளைப் பயன்படுத்தி டிராக்டர் மற்றும் உரங்களுக்கு தள்ளுபடி பெறுங்கள்."
+    }
+  },
+
+  INTELLIGENCE: {
+    en: {
+      title: "AI Price Forecast & Mandi Arbitrage",
+      summary: "Compare current prices across major APMC mandis and see AI 7-day price predictions to decide whether to sell today or hold for higher profits.",
+      audioText: "This is the AI market intelligence dashboard. See whether crop prices will rise or fall over the next 7 days, and find which mandi offers the highest net profit."
+    },
+    kn: {
+      title: "AI ಬೆಲೆ ಮುನ್ಸೂಚನೆ & ಮಂಡಿ ಹೋಲಿಕೆ",
+      summary: "ವಿವಿಧ ಮಂಡಿಗಳ ಬೆಲೆಗಳನ್ನು ಹೋಲಿಸಿ. ಮುಂದಿನ 7 ದಿನಗಳಲ್ಲಿ ಬೆಲೆ ಏರಿಕೆಯಾಗುವುದೇ ಅಥವಾ ಇಳಿಕೆಯಾಗುವುದೇ ಎಂದು ಎಐ ಮುನ್ಸೂಚನೆ ತಿಳಿಯಿರಿ.",
+      audioText: "ಇಲ್ಲಿ ನೀವು ಬೆಲೆ ಮುನ್ಸೂಚನೆ ನೋಡಬಹುದು. ಮುಂದಿನ ವಾರ ಬೆಲೆ ಹೆಚ್ಚಾಗುವುದೇ ಎಂದು ಎಐ ನಿಮಗೆ ಸಲಹೆ ನೀಡುತ್ತದೆ."
+    },
+    hi: {
+      title: "एआई भाव पूर्वानुमान व मंडी तुलना",
+      summary: "देश भर की मंडियों के भाव देखें और एआई से जानें कि फसल आज बेचनी चाहिए या रोककर रखनी चाहिए।",
+      audioText: "यहाँ देखें कि अगले 7 दिनों में फसल के भाव बढ़ेंगे या घटेंगे, ताकि आप सही समय पर बेच सकें।"
+    },
+    te: {
+      title: "ధరల అంచనా డ్యాష్‌బోర్డ్",
+      summary: "మార్కెట్ ధరల భవిష్యత్తును అంచనా వేసి సరైన సమయానికి పంటను అమ్మండి.",
+      audioText: "రాబోయే రోజుల్లో ధరలు ఎలా ఉంటాయో ఇక్కడ ముందస్తుగా తెలుసుకోవచ్చు."
+    },
+    ta: {
+      title: "விலை கணிப்பு பலகை",
+      summary: "அடுத்த 7 நாட்களில் விலை ஏறுமா இறங்குமா என்பதை AI மூலம் அறியலாம்.",
+      audioText: "அடுத்த 7 நாட்களில் விலை எப்படி இருக்கும் என்பதை AI மூலம் தெரிந்துகொள்ளுங்கள்."
+    }
+  },
+
+  ADMIN: {
+    en: {
+      title: "Platform Administration & Audit",
+      summary: "Centralized governance panel overseeing escrow liquidity, registered users, and settled contracts.",
+      audioText: "This is the administrative oversight panel displaying platform escrow liquidity and settled contracts."
+    },
+    kn: {
+      title: "ವೇದಿಕೆ ಆಡಳಿತ ನಿಯಂತ್ರಣ",
+      summary: "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್‌ನ ವಹಿವಾಟುಗಳು, ಬಳಕೆದಾರರು ಮತ್ತು ಹಣಕಾಸು ಸುರಕ್ಷತೆಯ ಮೇಲ್ವಿಚಾರಣಾ ಕೊಠಡಿ.",
+      audioText: "ಇದು ಆಡಳಿತಾತ್ಮಕ ಕೊಠಡಿ. ಇಲ್ಲಿ ಒಟ್ಟು ವಹಿವಾಟುಗಳು ಮತ್ತು ಸುರಕ್ಷತೆಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ."
+    },
+    hi: {
+      title: "प्रशासनिक नियंत्रण कक्ष",
+      summary: "मंच की निगरानी, सुरक्षा और लेन-देन का रिकॉर्ड।",
+      audioText: "यह व्यवस्थापक कक्ष है जहाँ कुल व्यापार और सुरक्षा का हिसाब रहता है।"
+    },
+    te: {
+      title: "అడ్మిన్ ప్యానెల్",
+      summary: "మొత్తం లావాదేవీలు మరియు నియంత్రణ ప్యానెల్.",
+      audioText: "ఇది ప్లాట్‌ఫారమ్ అడ్మిన్ ప్యానెల్."
+    },
+    ta: {
+      title: "நிர்வாகக் குழு",
+      summary: "தளத்தின் நிர்வாகம் மற்றும் கண்காணிப்பு பலகை.",
+      audioText: "இது நிர்வாகக் கட்டுப்பாட்டு பலகை."
+    }
+  }
+};
+
+// Interactive Beginner Tutorial Steps for Low-Literacy Farmers
+export const FARMER_TUTORIAL_STEPS = [
+  {
+    stepNumber: 1,
+    title: {
+      en: "1. 100% Free Registration",
+      kn: "೧. ಉಚಿತ ರೈತ ನೋಂದಣಿ",
+      hi: "१. निःशुल्क किसान पंजीकरण",
+      te: "1. ఉచిత నమోదు",
+      ta: "1. இலவச பதிவு"
+    },
+    description: {
+      en: "Farmers never pay any fee to join AgriMitra. Enter your mobile number, receive a 4-digit code on SMS, and you immediately get 100 Welcome Loyalty Points!",
+      kn: "ರೈತರಿಗೆ ಯಾವುದೇ ನೋಂದಣಿ ಶುಲ್ಕವಿಲ್ಲ. ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿ, ೪ ಅಂಕಿಗಳ OTP ದೃಢಪಡಿಸಿದ ತಕ್ಷಣ ನಿಮಗೆ ೧೦೦ ವೆಲ್‌ಕಮ್ ಪಾಯಿಂಟ್ಸ್ ಸಿಗುತ್ತವೆ!",
+      hi: "किसानों के लिए कोई शुल्क नहीं है। अपना मोबाइल नंबर डालें, ओटीपी सत्यापित करें और तुरंत 100 स्वागत रिवॉर्ड अंक पाएं!",
+      te: "రైతులకు నమోదు పూర్తిగా ఉచితం. మీ మొబైల్ నంబర్ మరియు ఓటీపీతో తక్షణమే నమోదు చేసుకోండి.",
+      ta: "விவசாயிகளுக்கு கட்டணம் எதுவுமில்லை. மொபைல் எண் மூலம் எளிதாக பதிவு செய்யுங்கள்."
+    },
+    voicePrompt: {
+      en: "Step 1: Registration is 100% free with no charges. Just enter your mobile number and OTP to start.",
+      kn: "ಹಂತ ಒಂದು: ರೈತರಿಗೆ ಯಾವುದೇ ನೋಂದಣಿ ಶುಲ್ಕವಿಲ್ಲ. ನಿಮ್ಮ ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿ ತಕ್ಷಣ ಶುರುಮಾಡಿ.",
+      hi: "चरण एक: किसानों के लिए पंजीकरण बिल्कुल मुफ्त है। बस मोबाइल नंबर और ओटीपी से शुरू करें."
+    },
+    actionLabel: "Try Free Registration",
+    actionType: "OPEN_AUTH_MODAL",
+    icon: "👨‍🌾"
+  },
+  {
+    stepNumber: 2,
+    title: {
+      en: "2. List Your Crop Harvest",
+      kn: "೨. ನಿಮ್ಮ ಬೆಳೆ ವಿವರ ನಮೂದಿಸಿ",
+      hi: "२. अपनी फसल की जानकारी दर्ज करें",
+      te: "2. పంట వివరాలు నమోదు",
+      ta: "2. பயிர் விவரங்களை பதிவு செய்க"
+    },
+    description: {
+      en: "Click 'List New Crop Produce'. Select your crop (Wheat, Paddy, Onion, Tomato), enter quantity in quintals, quality grade, and your expected minimum price. No agent needed!",
+      kn: "ಹಸಿರು 'ಹೊಸ ಬೆಳೆ ಸೇರಿಸಿ' ಬಟನ್ ಒತ್ತಿ. ಗೋಧಿ, ಭತ್ತ, ಈರುಳ್ಳಿ ಅಥವಾ ಯಾವುದೇ ಬೆಳೆ ಆರಿಸಿ, ಕ್ವಿಂಟಾಲ್ ಪ್ರಮಾಣ ಹಾಗೂ ನಿರೀಕ್ಷಿತ ದರ ಹಾಕಿ.",
+      hi: "'नई फसल दर्ज करें' पर क्लिक करें। गेहूं, धान, प्याज चुनें, क्विंटल में मात्रा और अपना न्यूनतम भाव दर्ज करें।",
+      te: "మీ పంట పేరు, పరిమాణం క్వింటాళ్లలో మరియు ఆశించిన ధరను నమోదు చేయండి.",
+      ta: "உங்கள் பயிர் பெயர், அளவு மற்றும் எதிர்பார்க்கும் விலையை உள்ளிடவும்."
+    },
+    voicePrompt: {
+      en: "Step 2: Tell us which crop you harvested and how many quintals you have. Set your minimum floor price.",
+      kn: "ಹಂತ ಎರಡು: ನಿಮ್ಮ ಬೆಳೆಯ ಹೆಸರು, ಪ್ರಮಾಣ ಮತ್ತು ಕನಿಷ್ಠ ದರವನ್ನು ನಮೂದಿಸಿ.",
+      hi: "चरण दो: अपनी फसल और क्विंटल की मात्रा बताएं और अपना न्यूनतम भाव तय करें."
+    },
+    actionLabel: "Open Listing Form",
+    actionType: "OPEN_LISTING_MODAL",
+    icon: "🌾"
+  },
+  {
+    stepNumber: 3,
+    title: {
+      en: "3. Watch Live Bids Compete",
+      kn: "೩. ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಸ್ಪರ್ಧೆ ವೀಕ್ಷಿಸಿ",
+      hi: "३. लाइव बोली की प्रतिस्पर्धा देखें",
+      te: "3. లైవ్ బిడ్ల పోటీని చూడండి",
+      ta: "3. நேரடி ஏலப் போட்டியைப் பாருங்கள்"
+    },
+    description: {
+      en: "Corporate buyers like ITC, Adani, and Cargill compete openly by bidding higher prices for your crop. Watch the prices tick upwards in real time on your screen!",
+      kn: "ITC, ಅದಾನಿ ಮತ್ತು ರಿಲಯನ್ಸ್‌ನಂತಹ ದೊಡ್ಡ ಕಂಪನಿಗಳು ಷೇರುಪೇಟೆಯಂತೆ ನಿಮ್ಮ ಬೆಳೆಗೆ ಹೆಚ್ಚಿನ ಬೆಲೆ ನೀಡಲು ಒಬ್ಬರಿಗಿಂತ ಒಬ್ಬರು ಸ್ಪರ್ಧಿಸುತ್ತವೆ!",
+      hi: "आईटीसी, अडानी जैसी कंपनियां शेयर बाजार की तरह आपकी फसल के लिए ऊंची बोली लगाती हैं। भाव स्क्रीन पर बढ़ते हुए देखें!",
+      te: "పెద్ద కంపెనీలు మీ పంట కోసం పోటీ పడి ఎక్కువ ధరను బిడ్ చేస్తాయి.",
+      ta: "பெரிய நிறுவனங்கள் உங்கள் பயிருக்கு அதிக விலையை ஏலத்தில் கோருவார்கள்."
+    },
+    voicePrompt: {
+      en: "Step 3: Companies compete live like a stock market to offer the best price. You can watch prices increase.",
+      kn: "ಹಂತ ಮೂರು: ಕಂಪನಿಗಳು ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಸ್ಪರ್ಧಿಸಿ ಹೆಚ್ಚಿನ ಬೆಲೆ ಬಿಡ್ ಮಾಡುತ್ತವೆ.",
+      hi: "चरण तीन: कंपनियां शेयर बाजार की तरह मुकाबला करके आपको सबसे ऊंचा भाव देती हैं."
+    },
+    actionLabel: "View Live Bidding Room",
+    actionType: "NAVIGATE_BIDDING",
+    icon: "📈"
+  },
+  {
+    stepNumber: 4,
+    title: {
+      en: "4. Accept Best Bid & Get Paid",
+      kn: "೪. ಉತ್ತಮ ಬಿಡ್ ಒಪ್ಪಿ & ಹಣ ಪಡೆಯಿರಿ",
+      hi: "४. सर्वश्रेष्ठ बोली स्वीकारें और भुगतान पाएं",
+      te: "4. ఉత్తమ బిడ్‌ను ఆమోదించండి",
+      ta: "4. சிறந்த ஏலத்தை ஏற்று பணம் பெறுங்கள்"
+    },
+    description: {
+      en: "When satisfied with the offer, click 'Accept & Finalize Deal'. Payment is released instantly from the buyer's prepaid wallet directly into your account with 0% commission!",
+      kn: "ಬೆಲೆ ಇಷ್ಟವಾದ ತಕ್ಷಣ 'Accept Bid' ಬಟನ್ ಒತ್ತಿ. ಖರೀದಿದಾರರ ಪ್ರಿಪೇಯ್ಡ್ ಖಾತೆಯಿಂದ ಪೂರ್ಣ ಹಣ ನಿಮಗೆ ತಕ್ಷಣ ಸಿಗುತ್ತದೆ. ಯಾವುದೇ ದಲ್ಲಾಳಿ ಕಮಿಷನ್ ಇಲ್ಲ!",
+      hi: "मनपसंद भाव मिलने पर 'Accept Bid' पर क्लिक करें। खरीदार के प्रीपेड वॉलेट से तुरंत बिना किसी कमीशन के भुगतान प्राप्त करें!",
+      te: "నచ్చిన ధర వద్ద అంగీకరించి తక్షణ చెల్లింపు పొందండి.",
+      ta: "விலை திருப்திகரமாக இருந்தால் உடனடியாக விற்று முழுப் பணத்தைப் பெறுங்கள்."
+    },
+    voicePrompt: {
+      en: "Step 4: Click Accept Bid to lock in the deal. Payment is released immediately with zero commission.",
+      kn: "ಹಂತ ನಾಲ್ಕು: ಬಿಡ್ ಸ್ವೀಕರಿಸಿ ಸೌದಾ ಮುಗಿಸಿ. ಯಾವುದೇ ಕಮಿಷನ್ ಇಲ್ಲದೆ ಪೂರ್ಣ ಹಣ ಸಿಗುತ್ತದೆ.",
+      hi: "चरण चार: मनपसंद बोली स्वीकारें। शून्य कमीशन पर तुरंत पक्का भुगतान मिलेगा."
+    },
+    actionLabel: "See Sold Transactions",
+    actionType: "NAVIGATE_MARKET",
+    icon: "🤝"
+  },
+  {
+    stepNumber: 5,
+    title: {
+      en: "5. Book Farm-Gate Pickup Truck",
+      kn: "೫. ಹೊಲದಿಂದ ಮಂಡಿಗೆ ವಾಹನ ಬುಕ್ ಮಾಡಿ",
+      hi: "५. खेत से मंडी तक गाड़ी बुक करें",
+      te: "5. రవాణా వాహనం బుక్ చేయండి",
+      ta: "5. சரக்கு வாகனத்தை பதிவு செய்யுங்கள்"
+    },
+    description: {
+      en: "Need a vehicle to carry your produce? Go to 'Smart Logistics', pick a Bolero or Tata 407, calculate distance and toll charges, and track the driver with live GPS until delivery.",
+      kn: "'Smart Logistics' ಗೆ ಹೋಗಿ ಮಹೀಂದ್ರಾ ಪಿಕಪ್ ಅಥವಾ ಟಾಟಾ 407 ಲಾರಿ ಬುಕ್ ಮಾಡಿ. ಹೊಲದ ಬಾಗಿಲಿಗೆ ಬಂದು ಲೋಡ್ ಮಾಡಿಕೊಳ್ಳುತ್ತಾರೆ ಮತ್ತು ಜಿಪಿಎಸ್ ಮೂಲಕ ಟ್ರ್ಯಾಕ್ ಮಾಡಬಹುದು.",
+      hi: "'Smart Logistics' में जाकर पिकअप या ट्रक बुक करें। ड्राइवर खेत पर आकर फसल लोड करेगा और जीपीएस से लाइव ट्रैक होगा।",
+      te: "పంటను తరలించడానికి పికప్ లేదా ట్రక్ బుక్ చేసుకోండి.",
+      ta: "பயிர்களை சந்தைக்கு கொண்டு செல்ல வாகனத்தை எளிதாக பதிவு செய்யுங்கள்."
+    },
+    voicePrompt: {
+      en: "Step 5: Book a verified pickup truck to carry your crops to the mandi with GPS tracking and insurance.",
+      kn: "ಹಂತ ಐದು: ನಿಮ್ಮ ಫಸಲನ್ನು ಸಾಗಿಸಲು ಜಿಪಿಎಸ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಇರುವ ಪಿಕಪ್ ವಾಹನವನ್ನು ಸುಲಭವಾಗಿ ಬುಕ್ ಮಾಡಿ.",
+      hi: "चरण पांच: फसल को मंडी तक पहुंचाने के लिए जीपीएस युक्त गाड़ी आसानी से बुक करें."
+    },
+    actionLabel: "Open Smart Logistics",
+    actionType: "NAVIGATE_LOGISTICS",
+    icon: "🚚"
+  }
+];
+
+// Spoken Voice Command Recognizer & Dispatcher
+export const parseVoiceCommand = (rawTranscript, language = 'en') => {
+  const t = (rawTranscript || '').toLowerCase().trim();
+
+  // 1. Navigation Commands
+  // Bidding Hall
+  if (
+    t.includes('bidding') || 
+    t.includes('auction') || 
+    t.includes('haraju') || 
+    t.includes('boli') || 
+    t.includes('ಹರಾಜು') || 
+    t.includes('ಬಿಡ್ಡಿಂಗ್') || 
+    t.includes('बोली') || 
+    t.includes('नीलामी') ||
+    t.includes('బిడ్డింగ్') ||
+    t.includes('ஏலம்')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'BIDDING',
+      feedbackSpeech: language === 'kn' 
+        ? "ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಕೋಣೆಯನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ. ಇಲ್ಲಿ ನೀವು ಕಂಪನಿಗಳ ಸ್ಪರ್ಧಾತ್ಮಕ ಬಿಡ್‌ಗಳನ್ನು ನೋಡಬಹುದು."
+        : language === 'hi'
+        ? "लाइव बोली कक्ष खोला जा रहा है। यहाँ आप कंपनियों की बोलियां देख सकते हैं।"
+        : "Opening the Live Bidding Floor for you. You can see real-time buyer bids here."
+    };
+  }
+
+  // Market / Mandi
+  if (
+    t.includes('mandi') || 
+    t.includes('market') || 
+    t.includes('produce') || 
+    t.includes('crops') || 
+    t.includes('ಮಂಡಿ') || 
+    t.includes('ಮಾರುಕಟ್ಟೆ') || 
+    t.includes('ಮಂಡಿ ದರ') || 
+    t.includes('मंडी') || 
+    t.includes('बाजार') ||
+    t.includes('మార్కెట్')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'MARKET',
+      feedbackSpeech: language === 'kn'
+        ? "ನೇರ ರೈತ ಮಾರುಕಟ್ಟೆಗೆ ಕರೆದೊಯ್ಯಲಾಗುತ್ತಿದೆ. ಇಲ್ಲಿ ಎಲ್ಲಾ ಬೆಳೆಗಳು ಕಾಣಿಸುತ್ತವೆ."
+        : language === 'hi'
+        ? "सीधा किसान बाजार खोला जा रहा है।"
+        : "Navigating to the Produce Marketplace."
+    };
+  }
+
+  // Logistics / Truck / Transport
+  if (
+    t.includes('truck') || 
+    t.includes('transport') || 
+    t.includes('vehicle') || 
+    t.includes('logistics') || 
+    t.includes('lorry') || 
+    t.includes('tempo') || 
+    t.includes('ಸಾರಿಗೆ') || 
+    t.includes('ವಾಹನ') || 
+    t.includes('ಲಾರಿ') || 
+    t.includes('ಟ್ರಕ್') || 
+    t.includes('गाड़ी') || 
+    t.includes('ट्रांसपोर्ट') ||
+    t.includes('రవాణా')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'LOGISTICS',
+      feedbackSpeech: language === 'kn'
+        ? "ಸ್ಮಾರ್ಟ್ ಸಾರಿಗೆ ವಿಭಾಗ ತೆರೆಯಲಾಗುತ್ತಿದೆ. ಇಲ್ಲಿ ನೀವು ಪಿಕಪ್ ಲಾರಿ ಬುಕ್ ಮಾಡಬಹುದು."
+        : language === 'hi'
+        ? "स्मार्ट ट्रांसपोर्ट अनुभाग खोला जा रहा है। यहाँ आप गाड़ी बुक कर सकते हैं।"
+        : "Opening Smart Logistics and Transport Booking for you."
+    };
+  }
+
+  // Agri Store / Equipment / Tractor / Rewards
+  if (
+    t.includes('store') || 
+    t.includes('tractor') || 
+    t.includes('equipment') || 
+    t.includes('fertilizer') || 
+    t.includes('reward') || 
+    t.includes('points') || 
+    t.includes('ಅಂಗಡಿ') || 
+    t.includes('ಟ್ರ್ಯಾಕ್ಟರ್') || 
+    t.includes('ಉಪಕರಣ') || 
+    t.includes('दुकान') || 
+    t.includes('ट्रैक्टर') ||
+    t.includes('స్టోర్')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'STORE',
+      feedbackSpeech: language === 'kn'
+        ? "ಕೃಷಿ ಉಪಕರಣ ಹಾಗೂ ರಿವಾರ್ಡ್ ಅಂಗಡಿ ತೆರೆಯಲಾಗುತ್ತಿದೆ. ಇಲ್ಲಿ ಟ್ರ್ಯಾಕ್ಟರ್ ಮತ್ತು ಗೊಬ್ಬರದ ಮೇಲೆ ರಿಯಾಯಿತಿ ಪಡೆಯಿರಿ."
+        : language === 'hi'
+        ? "कृषि उपकरण स्टोर खोला जा रहा है।"
+        : "Opening Agricultural Store and Loyalty Rewards."
+    };
+  }
+
+  // AI Price Forecast / Mandi Intelligence
+  if (
+    t.includes('forecast') || 
+    t.includes('prediction') || 
+    t.includes('intelligence') || 
+    t.includes('trend') || 
+    t.includes('ಮುನ್ಸೂಚನೆ') || 
+    t.includes('ಪೂರ್ವಾನುಮಾನ') || 
+    t.includes('पूर्वानुमान')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'INTELLIGENCE',
+      feedbackSpeech: language === 'kn'
+        ? "AI ಬೆಲೆ ಮುನ್ಸೂಚನೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಲಾಗುತ್ತಿದೆ."
+        : language === 'hi'
+        ? "एआई भाव पूर्वानुमान खोला जा रहा है।"
+        : "Opening AI Price Forecast & Market Intelligence."
+    };
+  }
+
+  // 2. Action Commands
+  // List New Crop Produce
+  if (
+    t.includes('list crop') || 
+    t.includes('sell crop') || 
+    t.includes('sell wheat') || 
+    t.includes('sell paddy') || 
+    t.includes('sell onion') || 
+    t.includes('new crop') || 
+    t.includes('add produce') || 
+    t.includes('ಹೊಸ ಬೆಳೆ') || 
+    t.includes('ಬೆಳೆ ಸೇರಿಸಿ') || 
+    t.includes('ಬೆಳೆ ಮಾರಾಟ') || 
+    t.includes('ಫಸಲ್ ಬೇಚನಾ') || 
+    t.includes('नई फसल') || 
+    t.includes('फसल दर्ज') ||
+    t.includes('పంట అమ్మకం')
+  ) {
+    return {
+      type: 'ACTION',
+      action: 'OPEN_LISTING_MODAL',
+      feedbackSpeech: language === 'kn'
+        ? "ಹೊಸ ಬೆಳೆ ನೋಂದಣಿ ಫಾರ್ಮ್ ತೆರೆಯಲಾಗಿದೆ. ನಿಮ್ಮ ಬೆಳೆ ಹೆಸರು ಮತ್ತು ನಿರೀಕ್ಷಿತ ಬೆಲೆ ನಮೂದಿಸಿ."
+        : language === 'hi'
+        ? "नई फसल दर्ज करने का फॉर्म खोला जा रहा है। फसल का नाम और भाव भरें।"
+        : "Opening the crop listing form. Please enter your crop name, quantity, and reserve price."
+    };
+  }
+
+  // Register / Login
+  if (
+    t.includes('register') || 
+    t.includes('login') || 
+    t.includes('profile') || 
+    t.includes('sign up') || 
+    t.includes('account') || 
+    t.includes('ನೋಂದಣಿ') || 
+    t.includes('ಖಾತೆ') || 
+    t.includes('पंजीकरण') || 
+    t.includes('खाता')
+  ) {
+    return {
+      type: 'ACTION',
+      action: 'OPEN_AUTH_MODAL',
+      feedbackSpeech: language === 'kn'
+        ? "ಉಚಿತ ರೈತ ನೋಂದಣಿ ಪುಟವನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ."
+        : language === 'hi'
+        ? "मुफ्त किसान पंजीकरण फॉर्म खोला जा रहा है।"
+        : "Opening free farmer registration for you."
+    };
+  }
+
+  // Explain Current Page / What to do here?
+  if (
+    t.includes('explain page') || 
+    t.includes('guide me') || 
+    t.includes('help me') || 
+    t.includes('what to do') || 
+    t.includes('where to click') || 
+    t.includes('ಇಲ್ಲಿ ಏನು ಮಾಡಬೇಕು') || 
+    t.includes('ವಿವರಿಸಿ') || 
+    t.includes('ಮಾರ್ಗದರ್ಶನ') || 
+    t.includes('यह क्या है') || 
+    t.includes('मदद करो') || 
+    t.includes('मार्गदर्शन')
+  ) {
+    return {
+      type: 'ACTION',
+      action: 'EXPLAIN_CURRENT_PAGE',
+      feedbackSpeech: null // Handled dynamically based on activeTab
+    };
+  }
+
+  // Tutorial / Learn how to use AgriMitra
+  if (
+    t.includes('tutorial') || 
+    t.includes('learn') || 
+    t.includes('how to use') || 
+    t.includes('tour') || 
+    t.includes('guide') || 
+    t.includes('ಕಲಿಸು') || 
+    t.includes('ಹೇಗೆ ಬಳಸುವುದು') || 
+    t.includes('ತಿಳಿಸಿಕೊಡು') || 
+    t.includes('सीखना है') || 
+    t.includes('कैसे चलाएं')
+  ) {
+    return {
+      type: 'ACTION',
+      action: 'OPEN_TUTORIAL',
+      feedbackSpeech: language === 'kn'
+        ? "ರೈತ ಮಿತ್ರರಿಗೆ ಹಂತ-ಹಂತದ ಆಡಿಯೋ ಮಾರ್ಗದರ್ಶನ ಆರಂಭಿಸಲಾಗುತ್ತಿದೆ."
+        : language === 'hi'
+        ? "चरण-दर-चरण ऑडियो ट्यूटोरियल शुरू किया जा रहा है।"
+        : "Starting the interactive voice tutorial for you."
+    };
+  }
+
+  // Language Change via Voice
+  if (t.includes('kannada') || t.includes('ಕನ್ನಡ') || t.includes('kannadaದಲ್ಲಿ')) {
+    return {
+      type: 'SET_LANGUAGE',
+      lang: 'kn',
+      feedbackSpeech: "ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ನಾನು ನಿಮ್ಮ ಅಗ್ರಿಮಿತ್ರ ಕೃಷಿ ಸಹಾಯಕ. ಏನು ಸಹಾಯ ಬೇಕು?"
+    };
+  }
+  if (t.includes('hindi') || t.includes('हिंदी') || t.includes('hindi mein')) {
+    return {
+      type: 'SET_LANGUAGE',
+      lang: 'hi',
+      feedbackSpeech: "भाषा हिंदी चुनी गई है। मैं आपका एग्रीमित्र कृषि सहायक हूँ। मैं आपकी क्या मदद करूँ?"
+    };
+  }
+  if (t.includes('english') || t.includes('in english')) {
+    return {
+      type: 'SET_LANGUAGE',
+      lang: 'en',
+      feedbackSpeech: "Switched to English. I am AgriMitra AI, your personal farming guide."
+    };
+  }
+
+  return null; // Not a platform command, treat as regular Q&A query
+};

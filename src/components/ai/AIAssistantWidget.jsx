@@ -18,9 +18,23 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { aiVoiceService } from '../../services/aiVoiceService';
+import { parseVoiceCommand, PAGE_GUIDES } from '../../services/voiceGuideService';
 
-export const AIAssistantWidget = () => {
-  const { currentLanguage, langObj, t, showToast } = useApp();
+export const AIAssistantWidget = ({
+  onOpenVoiceTour,
+  onOpenListingModal,
+  onOpenAuthModal,
+  onOpenWalletModal
+}) => {
+  const { 
+    activeTab, 
+    setActiveTab, 
+    currentLanguage, 
+    setCurrentLanguage, 
+    langObj, 
+    t, 
+    showToast 
+  } = useApp();
 
   const [isOpen, setIsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -76,8 +90,51 @@ export const AIAssistantWidget = () => {
     setMessages(prev => [...prev, userMsg]);
     setInputQuery('');
 
-    // Process AI response
+    // Process AI response or Voice Command
     setTimeout(() => {
+      const cmd = parseVoiceCommand(text, currentLanguage);
+
+      if (cmd) {
+        let actionResponseText = cmd.feedbackSpeech || "Action executed successfully.";
+
+        if (cmd.type === 'NAVIGATION') {
+          setActiveTab(cmd.tab);
+          showToast(`Navigated to ${cmd.tab}`, 'success');
+        } else if (cmd.type === 'ACTION') {
+          if (cmd.action === 'OPEN_LISTING_MODAL' && onOpenListingModal) {
+            onOpenListingModal();
+          } else if (cmd.action === 'OPEN_AUTH_MODAL' && onOpenAuthModal) {
+            onOpenAuthModal();
+          } else if (cmd.action === 'OPEN_TUTORIAL' && onOpenVoiceTour) {
+            onOpenVoiceTour();
+          } else if (cmd.action === 'EXPLAIN_CURRENT_PAGE') {
+            const pageGuide = (PAGE_GUIDES[activeTab] && PAGE_GUIDES[activeTab][currentLanguage]) 
+              || (PAGE_GUIDES[activeTab] && PAGE_GUIDES[activeTab].en);
+            actionResponseText = pageGuide?.audioText || pageGuide?.summary || "Here you can explore agricultural trading and smart logistics.";
+          }
+        } else if (cmd.type === 'SET_LANGUAGE') {
+          setCurrentLanguage(cmd.lang);
+        }
+
+        const aiMsg = {
+          id: Date.now() + 1,
+          sender: 'ai',
+          text: `⚡ **Action:** ${actionResponseText}`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        };
+
+        setMessages(prev => [...prev, aiMsg]);
+
+        if (ttsEnabled && actionResponseText) {
+          setIsSpeaking(true);
+          aiVoiceService.speakText(actionResponseText, langObj.speechCode, () => {
+            setIsSpeaking(false);
+          });
+        }
+        return;
+      }
+
+      // Regular agricultural Q&A
       const response = aiVoiceService.processQuery(text, currentLanguage);
       const aiMsg = {
         id: Date.now() + 1,
@@ -133,20 +190,26 @@ export const AIAssistantWidget = () => {
   };
 
   const quickPills = currentLanguage === 'kn' ? [
+    'ಈ ಪುಟವನ್ನು ವಿವರಿಸಿ',
+    'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ',
     'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?',
     'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?',
     'ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
-    'ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳನ್ನು ಬಳಸುವುದು ಹೇಗೆ?'
+    'ಅಗ್ರಿಮಿತ್ರ ಹೇಗೆ ಬಳಸುವುದು?'
   ] : currentLanguage === 'hi' ? [
+    'इस पेज को समझाएं',
+    'नई फसल दर्ज करें',
     'गेहूं का आज का भाव?',
     'प्याज की सबसे अच्छी बोली कौन सी है?',
     'लाइव बोली कैसे काम करती है?',
-    'रिवॉर्ड पॉइंट्स कैसे रिडीम करें?'
+    'एग्रीमित्र कैसे चलाएं?'
   ] : [
+    'Explain this page',
+    'List new crop produce',
     'Today Wheat Mandi rate?',
     'What is the highest live bid on Onion?',
     'How does live stock bidding work?',
-    'How to redeem reward points for farm tools?'
+    'How to use AgriMitra?'
   ];
 
   return (

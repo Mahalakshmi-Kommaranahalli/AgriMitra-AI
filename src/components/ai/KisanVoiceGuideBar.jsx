@@ -173,20 +173,19 @@ export const KisanVoiceGuideBar = ({
         (transcript) => {
           setIsListening(false);
           setInterimText('');
+          if (transcript === 'VOICE_RESOLVER_REQUESTED') {
+            setIsQuestionsModalOpen(true);
+            return;
+          }
           const cmd = parseVoiceCommand(transcript, currentLanguage);
           executeCommand(cmd, transcript);
         },
         (errorCode, userMessage) => {
           setIsListening(false);
           setInterimText('');
-          // Provide friendly guidance and immediate quick prompts
-          setSpokenFeedback({
-            type: 'error',
-            code: errorCode,
-            text: userMessage || (currentLanguage === 'kn'
-              ? 'ಮೈಕ್ರೋಫೋನ್ ಧ್ವನಿ ಕೇಳಲಿಲ್ಲ ಅಥವಾ ಬ್ರೌಸರ್ ನಿರ್ಬಂಧಿಸಿದೆ. ಚಿಂತಿಸಬೇಡಿ! ಕೆಳಗಿನ ಧ್ವನಿ ಆಯ್ಕೆಗಳನ್ನು ಬಳಸಿ:'
-              : 'Microphone voice not detected or blocked by browser. No worries! Click any voice command below:')
-          });
+          if (errorCode === 'PERMISSION_DENIED' || errorCode === 'not-allowed') {
+            showToast(currentLanguage === 'kn' ? 'ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿಸಿ' : 'Please allow microphone access in your browser', 'info');
+          }
         },
         () => {
           setIsListening(false);

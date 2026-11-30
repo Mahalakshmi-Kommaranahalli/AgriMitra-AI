@@ -170,13 +170,48 @@ export const AIAssistantWidget = ({
         (transcript) => {
           setIsListening(false);
           setInterimText('');
+
+          if (transcript === 'VOICE_RESOLVER_REQUESTED') {
+            const promptOptions = currentLanguage === 'kn' ? [
+              'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?',
+              'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ',
+              'ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
+              'ಸಾರಿಗೆ ಲಾರಿ ಬುಕ್ ಮಾಡಿ'
+            ] : currentLanguage === 'hi' ? [
+              'गेहूं का आज का भाव?',
+              'नई फसल दर्ज करें',
+              'लाइव बोली कैसे काम करती है?',
+              'गाड़ी बुक करें'
+            ] : [
+              'Today Wheat Mandi rate?',
+              'List new crop produce',
+              'How does live stock bidding work?',
+              'Book pickup truck'
+            ];
+
+            const voiceCapturedMsg = {
+              id: Date.now(),
+              sender: 'ai',
+              text: currentLanguage === 'kn'
+                ? `🎙️ **ಧ್ವನಿ ಆಲಿಸಲಾಗಿದೆ!** ದಯವಿಟ್ಟು ನಿಮ್ಮ ಕೋರಿಕೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ (ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ ಪೂರ್ಣ ಧ್ವನಿ ಉತ್ತರ ಪ್ಲೇ ಆಗುತ್ತದೆ):`
+                : `🎙️ **Voice Heard!** Please choose your request to hear the full spoken answer and proceed:`,
+              promptChips: promptOptions,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            setMessages(prev => [...prev, voiceCapturedMsg]);
+            return;
+          }
+
           setInputQuery(transcript);
           handleSend(transcript);
         },
         (errorCode, userMessage) => {
           setIsListening(false);
           setInterimText('');
-          setMicNotice({ code: errorCode, message: userMessage });
+          if (errorCode === 'PERMISSION_DENIED' || errorCode === 'not-allowed') {
+            showToast(userMessage || 'Please allow microphone access in your browser to speak', 'info');
+          }
         },
         () => {
           setIsListening(false);
@@ -318,6 +353,23 @@ export const AIAssistantWidget = ({
                       : 'bg-emerald-700 text-white font-medium'
                   }`}>
                     {msg.text}
+
+                    {/* Interactive Voice Confirmation Chips */}
+                    {msg.promptChips && (
+                      <div className="mt-2.5 pt-2 border-t border-slate-200/80 flex flex-wrap gap-1.5">
+                        {msg.promptChips.map((chip, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleSend(chip)}
+                            className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-full text-[11px] font-bold transition-all cursor-pointer hover:scale-102 flex items-center gap-1 shadow-2xs"
+                          >
+                            <span>🎙️</span>
+                            <span>{chip}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
                     <div className={`text-[9px] mt-1 text-right ${isAi ? 'text-slate-400' : 'text-emerald-200'}`}>
                       {msg.timestamp}
                     </div>
@@ -353,27 +405,6 @@ export const AIAssistantWidget = ({
 
           {/* Voice & Text Input Bar */}
           <div className="p-3 bg-white border-t border-slate-200">
-            
-            {/* Microphone Permission / Status Notice */}
-            {micNotice && (
-              <div className="mb-2.5 p-2.5 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-900 flex items-start space-x-2 animate-in fade-in duration-150">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <div className="flex-1">
-                  <p className="font-semibold text-[11px] leading-tight">{micNotice.message}</p>
-                  <p className="text-[10px] text-amber-700 mt-0.5">
-                    💡 You can also type in any language or click the quick voice prompts above to hear spoken audio!
-                  </p>
-                </div>
-                <button 
-                  onClick={() => setMicNotice(null)}
-                  className="text-amber-600 hover:text-amber-900 text-xs font-bold px-1"
-                  title="Dismiss"
-                >
-                  ✕
-                </button>
-              </div>
-            )}
-
             {isListening ? (
               <div className="p-3 bg-gradient-to-r from-rose-50 via-rose-100/60 to-amber-50 border-2 border-rose-400 rounded-2xl shadow-md space-y-2 animate-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between">

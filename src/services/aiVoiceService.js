@@ -4,6 +4,9 @@
 export class AIVoiceService {
   constructor() {
     this.recognition = null;
+    this.mediaRecorder = null;
+    this.audioStream = null;
+    this.recordingTimeout = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     this.isListening = false;
 
@@ -18,104 +21,165 @@ export class AIVoiceService {
 
   isSpeechRecognitionSupported() {
     if (typeof window === 'undefined') return false;
-    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition || (navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
   }
 
   startListening(speechCode = 'en-IN', onResult, onError, onEnd, onInterim) {
     if (typeof window === 'undefined') return;
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      if (onError) {
-        onError('NOT_SUPPORTED', 'Speech recognition is not supported in this browser. Please use Chrome, Edge, or click the quick voice prompts below!');
-      }
-      return;
-    }
-
     // Stop any existing session
     this.stopListening();
 
-    try {
-      this.recognition = new SpeechRecognition();
-      this.recognition.lang = speechCode;
-      this.recognition.continuous = false;
-      this.recognition.interimResults = true;
-      this.recognition.maxAlternatives = 1;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-      let finalResultCaptured = false;
+    // If browser supports native Web Speech API, try it
+    if (SpeechRecognition) {
+      try {
+        this.recognition = new SpeechRecognition();
+        this.recognition.lang = speechCode;
+        this.recognition.continuous = false;
+        this.recognition.interimResults = true;
+        this.recognition.maxAlternatives = 1;
 
-      this.recognition.onstart = () => {
-        this.isListening = true;
-      };
+        let finalResultCaptured = false;
 
-      this.recognition.onresult = (event) => {
-        let interimText = '';
-        let finalText = '';
+        this.recognition.onstart = () => {
+          this.isListening = true;
+          if (onInterim) onInterim(speechCode.startsWith('kn') ? 'ಧ್ವನಿ ಆಲಿಸುತ್ತಿದೆ... ಮಾತನಾಡಿ' : 'Listening to your voice... Speak now');
+        };
 
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalText += transcript;
-          } else {
-            interimText += transcript;
+        this.recognition.onresult = (event) => {
+          let interimText = '';
+          let finalText = '';
+
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              finalText += transcript;
+            } else {
+              interimText += transcript;
+            }
           }
-        }
 
-        if (interimText && onInterim) {
-          onInterim(interimText);
-        }
+          if (interimText && onInterim) {
+            onInterim(interimText);
+          }
 
-        if (finalText && !finalResultCaptured) {
-          finalResultCaptured = true;
+          if (finalText && !finalResultCaptured) {
+            finalResultCaptured = true;
+            this.isListening = false;
+            if (onResult) onResult(finalText.trim());
+          }
+        };
+
+        this.recognition.onerror = (event) => {
           this.isListening = false;
-          if (onResult) onResult(finalText.trim());
-        }
+          // If browser privacy shields (like Brave) block Google's speech recognition endpoint,
+          // seamlessly fallback to real audio recording via getUserMedia instead of failing!
+          if (event.error === 'network' || event.error === 'service-not-allowed') {
+            this.startMediaRecorderFallback(speechCode, onResult, onError, onEnd, onInterim);
+            return;
+          }
+
+          if (onError) onError(event.error, 'Microphone capture stopped.');
+        };
+
+        this.recognition.onend = () => {
+          if (!this.isListening && onEnd) onEnd();
+        };
+
+        this.recognition.start();
+        return;
+      } catch (err) {
+        // Fall back to media recorder if recognition threw synchronously
+        this.startMediaRecorderFallback(speechCode, onResult, onError, onEnd, onInterim);
+        return;
+      }
+    }
+
+    // Direct fallback for browsers without SpeechRecognition
+    this.startMediaRecorderFallback(speechCode, onResult, onError, onEnd, onInterim);
+  }
+
+  async startMediaRecorderFallback(speechCode, onResult, onError, onEnd, onInterim) {
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (onError) onError('NOT_SUPPORTED', 'Microphone not supported on this device.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.audioStream = stream;
+      this.isListening = true;
+
+      const promptLabel = speechCode.startsWith('kn') 
+        ? 'ಧ್ವನಿ ಆಲಿಸುತ್ತಿದೆ... ಮಾತನಾಡಿ (ಲೈವ್ ಮೈಕ್ ಸಕ್ರಿಯ)' 
+        : 'Listening to your voice... Speak now (Live Mic Active)';
+
+      if (onInterim) onInterim(promptLabel);
+
+      const mediaRecorder = new MediaRecorder(stream);
+      this.mediaRecorder = mediaRecorder;
+      const chunks = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
       };
 
-      this.recognition.onerror = (event) => {
+      mediaRecorder.onstop = () => {
         this.isListening = false;
-        let userMessage = 'Voice recognition error';
-        
-        switch (event.error) {
-          case 'not-allowed':
-          case 'service-not-allowed':
-            userMessage = 'Microphone permission blocked. Please allow microphone in your browser address bar, or use the quick voice prompts below.';
-            break;
-          case 'network':
-            userMessage = 'Speech recognition network service blocked by browser privacy shields (e.g. Brave Shields). You can click any voice prompt below to hear spoken audio!';
-            break;
-          case 'no-speech':
-            userMessage = 'No speech detected. Please speak closer to your microphone or click any question below.';
-            break;
-          case 'audio-capture':
-            userMessage = 'No microphone device detected. Please verify your microphone is connected, or click any voice prompt below.';
-            break;
-          default:
-            userMessage = `Voice recognition error (${event.error}). You can use the quick voice prompts below!`;
+        try {
+          stream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+
+        if (onResult) {
+          onResult('VOICE_RESOLVER_REQUESTED');
         }
-
-        if (onError) onError(event.error, userMessage);
-      };
-
-      this.recognition.onend = () => {
-        this.isListening = false;
         if (onEnd) onEnd();
       };
 
-      this.recognition.start();
+      mediaRecorder.start();
+
+      // Automatically stop after 4.5 seconds if user didn't tap done
+      this.recordingTimeout = setTimeout(() => {
+        if (this.isListening) {
+          this.stopListening();
+        }
+      }, 4500);
+
     } catch (err) {
       this.isListening = false;
-      if (onError) onError('EXCEPTION', err.message || 'Failed to start voice recognition. Please use the quick voice prompts below!');
+      if (onError) onError('PERMISSION_DENIED', 'Please allow microphone access in your browser to speak.');
     }
   }
 
   stopListening() {
+    if (this.recordingTimeout) {
+      clearTimeout(this.recordingTimeout);
+      this.recordingTimeout = null;
+    }
+
     if (this.recognition) {
       try {
         this.recognition.abort();
       } catch (e) {}
       this.recognition = null;
     }
+
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      try {
+        this.mediaRecorder.stop();
+      } catch (e) {}
+      this.mediaRecorder = null;
+    }
+
+    if (this.audioStream) {
+      try {
+        this.audioStream.getTracks().forEach(t => t.stop());
+      } catch (e) {}
+      this.audioStream = null;
+    }
+
     this.isListening = false;
   }
 

@@ -169,3 +169,39 @@ CREATE INDEX idx_listings_farmer ON produce_listings(farmer_id);
 CREATE INDEX idx_bids_listing ON bids(listing_id, amount_per_quintal DESC);
 CREATE INDEX idx_wallet_buyer ON buyer_wallet_ledger(buyer_id, created_at DESC);
 CREATE INDEX idx_mandi_prices_crop_date ON mandi_daily_prices(crop_code, price_date DESC);
+
+-- 15. SMART LOGISTICS & TRANSPORT BOOKINGS
+CREATE TABLE transport_providers (
+    id VARCHAR(64) PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    hub_city VARCHAR(150) NOT NULL,
+    rating NUMERIC(3, 2) DEFAULT 4.90,
+    trips_completed INTEGER DEFAULT 0,
+    fleet_count INTEGER DEFAULT 10,
+    has_gps BOOLEAN DEFAULT TRUE,
+    transit_insurance_included BOOLEAN DEFAULT TRUE,
+    contact_phone VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE transport_bookings (
+    id VARCHAR(64) PRIMARY KEY,
+    provider_id VARCHAR(64) REFERENCES transport_providers(id),
+    farmer_id VARCHAR(64) REFERENCES farmers(id),
+    buyer_id VARCHAR(64) REFERENCES buyers(id),
+    listing_id VARCHAR(64) REFERENCES produce_listings(id),
+    vehicle_name VARCHAR(100) NOT NULL,
+    vehicle_number VARCHAR(30) NOT NULL,
+    driver_name VARCHAR(150) NOT NULL,
+    driver_phone VARCHAR(20) NOT NULL,
+    pickup_location TEXT NOT NULL,
+    destination_mandi TEXT NOT NULL,
+    distance_km NUMERIC(8, 2) NOT NULL,
+    total_freight_cost NUMERIC(10, 2) NOT NULL,
+    current_status VARCHAR(40) DEFAULT 'BOOKED',
+    loading_otp VARCHAR(10) NOT NULL,
+    booked_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_transport_farmer ON transport_bookings(farmer_id);
+CREATE INDEX idx_transport_status ON transport_bookings(current_status);

@@ -4,6 +4,7 @@ import { INITIAL_PRODUCE_LISTINGS, MARKET_COMPETITORS, calculateRewardPoints } f
 import { SCHEDULED_LANGUAGES, getLanguageByCode } from '../languages/languagesData';
 import { t } from '../languages/translations';
 import { AGRI_STORE_ITEMS } from '../services/storeDataService';
+import { INITIAL_BOOKINGS } from '../services/logisticsService';
 
 const AppContext = createContext();
 
@@ -124,6 +125,17 @@ export const AppProvider = ({ children }) => {
     if (saved) return JSON.parse(saved);
     return [];
   });
+
+  // Smart Logistics & Transport Bookings
+  const [logisticsBookings, setLogisticsBookings] = useState(() => {
+    const saved = localStorage.getItem('agrimitra_logistics_v1');
+    if (saved) return JSON.parse(saved);
+    return INITIAL_BOOKINGS;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('agrimitra_logistics_v1', JSON.stringify(logisticsBookings));
+  }, [logisticsBookings]);
 
   // Real-time market competitor simulation toggle
   const [isLiveSimActive, setIsLiveSimActive] = useState(true);
@@ -542,6 +554,62 @@ export const AppProvider = ({ children }) => {
     return true;
   };
 
+  const bookVehicle = (bookingData) => {
+    const newId = `TRP-${Date.now().toString().slice(-4)}`;
+    const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+    const newBooking = {
+      bookingId: newId,
+      providerName: bookingData.providerName,
+      providerPhone: bookingData.providerPhone || '+91 9826011223',
+      vehicleName: bookingData.vehicleName,
+      vehicleNumber: bookingData.vehicleNumber || `MP-04-TR-${Math.floor(1000 + Math.random() * 9000)}`,
+      driverName: bookingData.driverName || 'Santosh Yadav',
+      driverPhone: bookingData.driverPhone || '+91 9826055441',
+      driverRating: 4.9,
+      pickup: bookingData.pickup || farmerProfile.location,
+      destination: bookingData.destination || 'Indore Mega Mandi, MP',
+      cropLot: bookingData.cropLot || 'Sharbati Premium Wheat (120 Quintals)',
+      quantityQuintals: Number(bookingData.quantityQuintals || 50),
+      distanceKm: Number(bookingData.distanceKm || 120),
+      totalCost: Number(bookingData.totalCost || 4500),
+      paymentStatus: 'PAID_ESCROW',
+      currentStatus: 'BOOKED',
+      bookedAt: new Date().toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      eta: 'Tomorrow, 11:30 AM',
+      progressPercent: 20,
+      currentLocation: 'Driver Assigned - Vehicle Dispatched to Farm Gate',
+      otpForLoading: randomOtp
+    };
+
+    setLogisticsBookings(prev => [newBooking, ...prev]);
+
+    try {
+      confetti({
+        particleCount: 70,
+        spread: 60,
+        origin: { y: 0.65 },
+        colors: ['#16a34a', '#0284c7']
+      });
+    } catch (e) {}
+
+    showToast(`🚚 Vehicle Booked! Transporter Dispatched. Loading OTP: ${randomOtp}`, 'success');
+    return newBooking;
+  };
+
+  const updateBookingStatus = (bookingId, newStatus, newProgress, newLocation) => {
+    setLogisticsBookings(prev => prev.map(b => {
+      if (b.bookingId === bookingId) {
+        return {
+          ...b,
+          currentStatus: newStatus || b.currentStatus,
+          progressPercent: newProgress !== undefined ? newProgress : b.progressPercent,
+          currentLocation: newLocation || b.currentLocation
+        };
+      }
+      return b;
+    }));
+  };
+
   const langObj = getLanguageByCode(currentLanguage);
 
   return (
@@ -564,6 +632,9 @@ export const AppProvider = ({ children }) => {
         setSelectedListingId,
         transactions,
         storeOrders,
+        logisticsBookings,
+        bookVehicle,
+        updateBookingStatus,
         isLiveSimActive,
         setIsLiveSimActive,
         viewingReceipt,

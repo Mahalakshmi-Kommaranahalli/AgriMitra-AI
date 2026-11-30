@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { MarketplaceView } from './components/marketplace/MarketplaceView';
 import { LiveBiddingRoom } from './components/bidding/LiveBiddingRoom';
 import { RewardRedemptionStore } from './components/rewards/RewardRedemptionStore';
+import { SmartLogisticsView } from './components/logistics/SmartLogisticsView';
 import { MarketIntelligenceDashboard } from './components/market/MarketIntelligenceDashboard';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CreateListingModal } from './components/farmer/CreateListingModal';
@@ -73,6 +74,10 @@ export const App = () => {
 
         {activeTab === 'STORE' && (
           <RewardRedemptionStore />
+        )}
+
+        {activeTab === 'LOGISTICS' && (
+          <SmartLogisticsView />
         )}
 
         {activeTab === 'INTELLIGENCE' && (

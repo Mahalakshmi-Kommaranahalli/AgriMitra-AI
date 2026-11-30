@@ -49,7 +49,8 @@ Farmers across India face persistent structural challenges:
 7. **Agricultural Equipment Store:** Integrated marketplace offering manufacturer-backed discounts on Mahindra Tractors, Jain Drip Irrigation, IFFCO Nano Fertilizers, and AgriBot Drones.
 8. **APMC Mandi Intelligence & Price Forecasting:** Real-time commodity stock ticker and hybrid ML price prediction curves trained on Agmarknet datasets.
 9. **Buyer Prepaid Digital Wallet:** Secure escrow wallet ensuring buyers have proven liquidity before bidding, with sandbox top-up (UPI / NetBanking / Cards) and transaction history.
-10. **Admin Governance & Escrow Audit:** Centralized monitoring of active auction lots, escrow liquidity, settled contracts, and dispute management.
+10. **Smart Logistics & Transport Booking:** Direct farm-to-mandi freight booking with route distance calculator, transparent per-km rate comparison, instant vehicle booking (Mini Truck, Tata 407, Heavy Multi-Axle, Cold Reefer), and live GPS shipment tracking with driver loading OTP.
+11. **Admin Governance & Escrow Audit:** Centralized monitoring of active auction lots, escrow liquidity, settled contracts, and dispute management.
 
 ---
 

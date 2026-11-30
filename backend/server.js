@@ -570,6 +570,97 @@ app.post('/api/ai/chat', (req, res) => {
   });
 });
 
+// 8. Smart Logistics & Transport Booking
+let transportBookings = [
+  {
+    bookingId: 'TRP-9801',
+    providerName: 'Kisan Express Agro Logistics',
+    vehicleName: 'Tata 407 Agri Gold',
+    vehicleNumber: 'MP-04-AG-7821',
+    driverName: 'Santosh Yadav',
+    driverPhone: '+91 9826055441',
+    pickup: 'Farm Gate, Village Berasia, Bhopal MP',
+    destination: 'Indore Mega Mandi, MP',
+    cropLot: 'Sharbati Premium Wheat (120 Quintals)',
+    distanceKm: 195,
+    totalCost: 6890,
+    currentStatus: 'IN_TRANSIT',
+    eta: 'Today, 4:45 PM',
+    progressPercent: 68,
+    currentLocation: 'NH-46 Highway, Ashta Bypass (62 km from Indore)',
+    otpForLoading: '4821'
+  }
+];
+
+app.get('/api/logistics/providers', (req, res) => {
+  res.json({
+    success: true,
+    data: [
+      { id: 'PROV-01', name: 'Kisan Express Agro Logistics', rating: 4.9, fleet: 38, hub: 'Bhopal / Indore, MP' },
+      { id: 'PROV-02', name: 'Karnataka Gramin Freight Transport', rating: 4.85, fleet: 24, hub: 'Dharwad / Bengaluru, KA' },
+      { id: 'PROV-03', name: 'Punjab Kisan Goods Carrier', rating: 4.92, fleet: 52, hub: 'Khanna / Ludhiana, PB' },
+      { id: 'PROV-04', name: 'Sahyadri Fresh Cold-Chain', rating: 4.88, fleet: 16, hub: 'Nashik / Pune, MH' }
+    ]
+  });
+});
+
+app.post('/api/logistics/estimate', (req, res) => {
+  const { pickup, destination, vehicleType } = req.body;
+  const rates = {
+    MINI_TRUCK: { rate: 18, base: 450, capacityQtl: 20 },
+    MEDIUM_TRUCK: { rate: 28, base: 800, capacityQtl: 50 },
+    HEAVY_TRUCK: { rate: 45, base: 2200, capacityQtl: 150 },
+    REEFER_COLD_CHAIN: { rate: 38, base: 1500, capacityQtl: 80 }
+  };
+  const v = rates[vehicleType] || rates.MEDIUM_TRUCK;
+  const distanceKm = 195; // sample calculated distance
+  const freight = v.base + (distanceKm * v.rate);
+  const toll = Math.round(distanceKm * 1.4);
+  const insurance = Math.round(freight * 0.025);
+  const total = freight + toll + insurance;
+
+  res.json({
+    success: true,
+    distanceKm,
+    estDurationHours: 4.5,
+    freightCharge: freight,
+    tollCharges: toll,
+    transitInsurance: insurance,
+    totalCost: total
+  });
+});
+
+app.post('/api/logistics/book', (req, res) => {
+  const { providerName, vehicleName, pickup, destination, cropLot, distanceKm, totalCost } = req.body;
+  const newBooking = {
+    bookingId: `TRP-${Date.now().toString().slice(-4)}`,
+    providerName: providerName || 'Kisan Express Agro Logistics',
+    vehicleName: vehicleName || 'Tata 407 Agri Gold',
+    vehicleNumber: `MP-04-TR-${Math.floor(1000 + Math.random() * 9000)}`,
+    driverName: 'Santosh Kumar',
+    driverPhone: '+91 9826055441',
+    pickup: pickup || 'Farm Gate',
+    destination: destination || 'Indore Mega Mandi',
+    cropLot: cropLot || 'Agricultural Produce',
+    distanceKm: distanceKm || 120,
+    totalCost: totalCost || 4500,
+    currentStatus: 'BOOKED',
+    eta: 'Tomorrow, 11:30 AM',
+    progressPercent: 20,
+    currentLocation: 'Transporter Assigned at Hub',
+    otpForLoading: Math.floor(1000 + Math.random() * 9000).toString()
+  };
+
+  transportBookings.unshift(newBooking);
+  res.status(201).json({ success: true, booking: newBooking });
+});
+
+app.get('/api/logistics/track/:bookingId', (req, res) => {
+  const booking = transportBookings.find(b => b.bookingId === req.params.bookingId);
+  if (!booking) return res.status(404).json({ error: 'Transport booking not found' });
+  res.json({ success: true, booking });
+});
+
 // Start Server
 app.listen(PORT, () => {
   console.log(`====================================================`);

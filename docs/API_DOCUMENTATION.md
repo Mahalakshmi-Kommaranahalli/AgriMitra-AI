@@ -172,3 +172,53 @@ Processes conversational queries across 22 Indian regional languages.
 ```
 ### `GET /mandi/forecast/:cropId`
 Generates 7-day future price prediction trajectory with confidence interval.
+
+---
+
+## 8. Smart Logistics & Transport Booking
+### `GET /logistics/providers`
+Retrieves verified agricultural transport providers, rating, and available fleets.
+- **Response `200 OK`**:
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "PROV-01",
+      "name": "Kisan Express Agro Logistics",
+      "rating": 4.9,
+      "fleet": 38,
+      "hub": "Bhopal / Indore, MP"
+    }
+  ]
+}
+```
+
+### `POST /logistics/estimate`
+Calculates distance, duration, fuel index, highway tolls, and total freight charge.
+- **Request Body:**
+```json
+{
+  "pickup": "Bhopal Rural, MP",
+  "destination": "Indore Mega Mandi, MP",
+  "vehicleType": "MEDIUM_TRUCK"
+}
+```
+- **Response `200 OK`**:
+```json
+{
+  "success": true,
+  "distanceKm": 195,
+  "estDurationHours": 4.5,
+  "freightCharge": 6260,
+  "tollCharges": 280,
+  "transitInsurance": 156,
+  "totalCost": 6696
+}
+```
+
+### `POST /logistics/book`
+Confirms transport booking and dispatches vehicle with security loading OTP.
+
+### `GET /logistics/track/:bookingId`
+Retrieves real-time shipment status, GPS location, and driver contact.

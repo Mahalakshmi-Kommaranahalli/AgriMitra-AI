@@ -10,6 +10,7 @@ import {
   UserCheck, 
   PlusCircle, 
   Sparkles,
+  Truck,
   Globe2,
   Check,
   ChevronDown,
@@ -128,6 +129,18 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth }) => {
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
                 <span>{t('navStore')}</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('LOGISTICS')}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'LOGISTICS'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
+                }`}
+              >
+                <Truck className="w-3.5 h-3.5 text-amber-400" />
+                <span>{t('navLogistics')}</span>
               </button>
 
               <button
@@ -360,6 +373,16 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth }) => {
             <ShoppingBag className="w-3.5 h-3.5" />
             <span>{t('navStore')}</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('LOGISTICS')}
+            className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'LOGISTICS' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:bg-slate-200'
+            }`}
+          >
+            <Truck className="w-3.5 h-3.5 text-amber-500" />
+            <span>{t('navLogistics')}</span>
+          </button>
           
           <button
             onClick={() => setActiveTab('INTELLIGENCE')}
@@ -414,6 +437,16 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth }) => {
         >
           <ShoppingBag className="w-4 h-4 mb-0.5" />
           <span>{t('navStore')}</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('LOGISTICS')}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+            activeTab === 'LOGISTICS' ? 'text-emerald-700 font-black' : 'text-slate-500'
+          }`}
+        >
+          <Truck className="w-4 h-4 mb-0.5 text-amber-500" />
+          <span>{t('navLogistics')}</span>
         </button>
 
         <button

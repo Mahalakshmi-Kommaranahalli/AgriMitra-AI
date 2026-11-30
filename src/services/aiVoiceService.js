@@ -403,6 +403,41 @@ export class AIVoiceService {
       };
     }
 
+    // 9.5 SMART LOGISTICS & TRANSPORT BOOKING
+    if (
+      q.includes('truck') || 
+      q.includes('transport') || 
+      q.includes('vehicle') || 
+      q.includes('logistics') || 
+      q.includes('freight') || 
+      q.includes('lorry') || 
+      q.includes('tempo') || 
+      q.includes('ಸಾರಿಗೆ') || 
+      q.includes('ವಾಹನ') || 
+      q.includes('ಲಾರಿ') || 
+      q.includes('ಟ್ರಕ್') || 
+      q.includes('ट्रांसपोर्ट') || 
+      q.includes('ट्रक') || 
+      q.includes('गाड़ी')
+    ) {
+      if (language === 'kn') {
+        return {
+          text: `🚚 **ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಾರಿಗೆ & ವಾಹನ ಬುಕಿಂಗ್ (Smart Logistics):**\n\n• **ವಾಹನ ಪ್ರಕಾರಗಳು:** ಮಹೀಂದ್ರಾ ಬೊಲೆರೊ ಪಿಕಪ್ (₹18/ಕಿ.ಮೀ), ಟಾಟಾ 407 (₹28/ಕಿ.ಮೀ), ಅಶೋಕ್ ಲೇಲ್ಯಾಂಡ್ ಹೆವಿ ಟ್ರಕ್ (₹45/ಕಿ.ಮೀ), ಮತ್ತು ಶೀತಲೀಕೃತ ರೀಫರ್ ವಾಹನಗಳು.\n• **ಸೌಲಭ್ಯಗಳು:** ಫಾರ್ಮ್-ಗೇಟ್‌ನಿಂದ ನೇರ ಪಿಕಪ್, ಲೈವ್ GPS ಟ್ರ್ಯಾಕಿಂಗ್, ಮತ್ತು ₹5 ಲಕ್ಷದವರೆಗೆ ಉಚಿತ ಸರಕು ವಿಮೆ.\n• **ಬುಕಿಂಗ್ ವಿಧಾನ:** ಮೇಲಿನ 'Smart Logistics' ಮೆನುಗೆ ಹೋಗಿ, ನಿಮ್ಮ ಗ್ರಾಮ ಹಾಗೂ ಮಂಡಿ ನಮೂದಿಸಿ, ದೂರ & ದರ ಲೆಕ್ಕ ಹಾಕಿ ತಕ್ಷಣ ಬುಕ್ ಮಾಡಿ!`,
+          audioPrompt: "ಅಗ್ರಿಮಿತ್ರ ಸ್ಮಾರ್ಟ್ ಸಾರಿಗೆಯಲ್ಲಿ ನೀವು ಮಹೀಂದ್ರಾ ಪಿಕಪ್ ಅಥವಾ ಟಾಟಾ 407 ಟ್ರಕ್ ಅನ್ನು ನೇರವಾಗಿ ಬುಕ್ ಮಾಡಬಹುದು ಮತ್ತು ಲೈವ್ ಜಿಪಿಎಸ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಬಹುದು."
+        };
+      }
+      if (language === 'hi') {
+        return {
+          text: `🚚 **स्मार्ट कृषि ट्रांसपोर्ट व वाहन बुकिंग (Smart Logistics):**\n\n• **उपलब्ध वाहन:** महिंद्रा बोलेरो पिकअप (₹18/किमी), टाटा 407 (₹28/किमी), भारी ट्रक (₹45/किमी) और कोल्ड-चेन रीफर गाड़ियां।\n• **सुविधाएं:** खेत से सीधा उठाव, लाइव जीपीएस ट्रैकिंग, और ₹5 लाख तक का निःशुल्क बीमा।\n• **बुकिंग:** 'Smart Logistics' टैब पर जाएं, खेत का पता और गंतव्य मंडी दर्ज करें, दूरी एवं भाड़ा जांचें और एक क्लिक में बुक करें!`,
+          audioPrompt: "आप एग्रीमित्र पर खेत से मंडी तक सीधे महिंद्रा पिकअप या टाटा 407 ट्रक बुक कर सकते हैं और लाइव जीपीएस द्वारा ट्रैक कर सकते हैं।"
+        };
+      }
+      return {
+        text: `🚚 **AgriMitra Smart Farm-Gate Logistics & Vehicle Booking:**\n\n• **Available Fleet Options:**\n  - 🛻 **Mahindra Bolero Maxi Truck (2T / 20 Qtl):** ₹18/km (Best for vegetables & local mandis)\n  - 🚚 **Tata 407 Agri Gold (5T / 50 Qtl):** ₹28/km (Grains, wheat, paddy)\n  - 🚛 **Heavy Multi-Axle Freighter (15T / 150 Qtl):** ₹45/km (Inter-state bulk procurement)\n  - ❄️ **Cold-Chain Reefer Truck (8T / 80 Qtl):** ₹38/km (Tomatoes, perishable crops)\n\n• **Key Features:** Real-time distance estimator, transparent toll & diesel cost breakdown, GPS live tracking, and loading OTP security.\n\n*Click the 'Smart Logistics' tab in the navbar to calculate route distance and book a vehicle today!*`,
+        audioPrompt: "You can book verified farm pickup trucks on AgriMitra starting at 18 Rupees per kilometer with live GPS tracking."
+      };
+    }
+
     // 10. TOMORROW / FORECAST / PRICE PREDICTION
     if (
       q.includes('tomorrow') || 

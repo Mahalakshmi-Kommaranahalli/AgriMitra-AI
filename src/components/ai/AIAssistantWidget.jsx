@@ -256,36 +256,29 @@ export const AIAssistantWidget = ({
 
   return (
     <>
-      {/* Floating Activation Button with Glowing Audio Soundwaves (Inspired by Photo) */}
+      {/* Sleek Floating Circular Action Button (One Simple Icon) */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 flex items-center space-x-2.5 bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-600 hover:from-emerald-800 hover:to-green-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-emerald-300/60 transition-all duration-300 hover:scale-105 active:scale-95 group cursor-pointer relative"
-          title="Open AgriMitra Multilingual AI Voice Assistant"
+          className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-emerald-800 via-emerald-600 to-green-500 hover:from-emerald-900 hover:to-green-600 text-white shadow-2xl border-2 border-emerald-300/80 transition-all duration-200 hover:scale-110 active:scale-95 flex items-center justify-center p-1 cursor-pointer group"
+          title="AgriMitra Voice AI Assistant"
+          aria-label="Open AgriMitra AI Assistant"
         >
-          {/* Holographic wave pulses */}
-          <span className="absolute -inset-1 rounded-full bg-emerald-400 opacity-40 animate-ping [animation-duration:3s]"></span>
-          <span className="absolute -inset-2 rounded-full bg-green-500 opacity-20 animate-pulse"></span>
-
-          <div className="relative shrink-0 flex items-center justify-center">
+          <div className="relative w-full h-full rounded-full overflow-hidden shadow-inner">
             <img 
               src="/agrimitra-logo.jpg" 
               alt="AgriMitra AI" 
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-amber-300/80 shadow-sm"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
             />
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-amber-400 rounded-full border border-white flex items-center justify-center">
-              <span className="w-1.5 h-1.5 bg-emerald-950 rounded-full"></span>
-            </span>
           </div>
-          <div className="text-left hidden sm:block">
-            <div className="text-xs font-black leading-tight flex items-center gap-1 text-white">
-              <span>AgriMitra Voice AI</span>
-              <span className="text-[9px] bg-amber-400/30 text-amber-200 px-1 rounded font-bold">🎙️ Spoken</span>
-            </div>
-            <div className="text-[10px] text-emerald-100 font-medium">
-              {currentLanguage === 'kn' ? 'ಮಾತನಾಡಿ / Tap to Speak' : currentLanguage === 'hi' ? 'बोलकर पूछें / Live Voice' : '22 Languages • Spoken Audio'}
-            </div>
-          </div>
+
+          {/* Floating mic badge */}
+          <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-700 border-2 border-white shadow-md flex items-center justify-center text-white text-[11px]">
+            🎙️
+          </span>
+
+          {/* Online green indicator */}
+          <span className="absolute top-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white shadow-xs"></span>
         </button>
       )}
 

@@ -245,10 +245,6 @@ export const KisanVoiceGuideBar = ({
     { icon: '🚚', title: 'Book Farm-Gate Pickup Truck', query: 'Book pickup truck', category: 'Logistics' },
     { icon: '🎧', title: 'How to use AgriMitra? (5-Step Tour)', query: 'Tutorial', category: 'Audio Tour' }
   ];
-    { icon: '📈', title: 'Go to Live Stock Bidding Floor', query: 'Go to Live Bidding', category: 'Bidding' },
-    { icon: '🚚', title: 'Book Farm-Gate Pickup Truck', query: 'Book pickup truck', category: 'Logistics' },
-    { icon: '🎧', title: 'How to use AgriMitra? (5-Step Tour)', query: 'Tutorial', category: 'Audio Tour' }
-  ];
 
   // Quick Chips in Bar
   const promptChips = currentLanguage === 'kn' ? [

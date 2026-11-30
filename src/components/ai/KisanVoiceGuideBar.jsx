@@ -273,18 +273,18 @@ export const KisanVoiceGuideBar = ({
   return (
     <>
       <div className="w-full bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-xl border-y border-emerald-700/60 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
+        <div className="w-full px-2 sm:px-4 lg:px-6 py-2.5">
           
           {/* Main Bar Top Row */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3">
             
             {/* Left: Guide Avatar & Title */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2.5 sm:space-x-3">
               <div className="relative shrink-0">
                 <img 
                   src="/agrimitra-logo.jpg" 
                   alt="AgriMitra AI" 
-                  className="w-11 h-11 rounded-2xl object-cover ring-2 ring-emerald-400 shadow-md"
+                  className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl object-cover ring-2 ring-emerald-400 shadow-md"
                 />
                 <span className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-emerald-950 ${
                   isSpeaking ? 'bg-amber-400 animate-ping' : isListening ? 'bg-rose-500 animate-pulse' : 'bg-green-400'
@@ -292,18 +292,18 @@ export const KisanVoiceGuideBar = ({
               </div>
 
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-black text-sm tracking-wide text-white flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="font-black text-xs sm:text-sm tracking-wide text-white flex items-center gap-1.5">
                     <span>AgriMitra Voice Assistant</span>
-                    <span className="bg-emerald-800 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
+                    <span className="bg-emerald-800 text-emerald-200 text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full font-mono font-bold">
                       {langObj.native}
                     </span>
                   </span>
-                  <span className="text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-400/30 font-semibold hidden sm:inline-block">
+                  <span className="text-[9px] sm:text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-400/30 font-semibold hidden sm:inline-block">
                     Voice First
                   </span>
                 </div>
-                <p className="text-xs text-emerald-200 font-medium line-clamp-1">
+                <p className="text-[11px] sm:text-xs text-emerald-200 font-medium line-clamp-1">
                   {currentLanguage === 'kn'
                     ? 'ರೈತರಿಗಾಗಿ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ • ಎಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಬೇಕೆಂದು ಕೇಳಿ ಅಥವಾ ಆಡಿಯೋ ಆಲಿಸಿ'
                     : currentLanguage === 'hi'
@@ -313,13 +313,13 @@ export const KisanVoiceGuideBar = ({
               </div>
             </div>
 
-            {/* Right: Primary Interactive Action Buttons (Clean icons, no double emojis) */}
-            <div className="flex items-center flex-wrap gap-2">
+            {/* Right: Primary Interactive Action Buttons (Compact, never cut off on any desktop or phone) */}
+            <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
               
               {/* 1. Large Big Mic Button (Voice Command) */}
               <button
                 onClick={toggleListening}
-                className={`px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 shadow-lg transition-all duration-200 cursor-pointer ${
+                className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md transition-all duration-200 cursor-pointer ${
                   isListening
                     ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse ring-4 ring-rose-400/40'
                     : 'bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-slate-950 font-black hover:scale-103'
@@ -328,16 +328,16 @@ export const KisanVoiceGuideBar = ({
               >
                 {isListening ? (
                   <>
-                    <MicOff className="w-4 h-4 text-white" />
+                    <MicOff className="w-3.5 h-3.5 text-white" />
                     <span>
-                      {currentLanguage === 'kn' ? 'ಆಲಿಸುತ್ತಿದೆ... ಮಾತನಾಡಿ' : 'Listening... Speak now'}
+                      {currentLanguage === 'kn' ? 'ಆಲಿಸುತ್ತಿದೆ...' : 'Listening...'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <Mic className="w-4 h-4 text-slate-950" />
+                    <Mic className="w-3.5 h-3.5 text-slate-950" />
                     <span>
-                      {currentLanguage === 'kn' ? 'ಧ್ವನಿ ಮೂಲಕ ಮಾತನಾಡಿ' : 'Tap to Speak'}
+                      {currentLanguage === 'kn' ? 'ಮಾತನಾಡಿ' : 'Tap to Speak'}
                     </span>
                   </>
                 )}
@@ -346,7 +346,7 @@ export const KisanVoiceGuideBar = ({
               {/* 2. Explain Current Page Audio Button */}
               <button
                 onClick={handleExplainCurrentPage}
-                className={`px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer border ${
+                className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer border ${
                   isSpeaking
                     ? 'bg-amber-400 text-amber-950 border-amber-300 ring-2 ring-amber-300 animate-pulse'
                     : 'bg-emerald-800/80 hover:bg-emerald-700 text-white border-emerald-600/70 hover:scale-102'
@@ -355,13 +355,13 @@ export const KisanVoiceGuideBar = ({
               >
                 {isSpeaking ? (
                   <>
-                    <VolumeX className="w-4 h-4 text-amber-950" />
-                    <span>{currentLanguage === 'kn' ? 'ವಿವರಣೆ ನಿಲ್ಲಿಸಿ' : 'Stop Audio'}</span>
+                    <VolumeX className="w-3.5 h-3.5 text-amber-950" />
+                    <span>{currentLanguage === 'kn' ? 'ನಿಲ್ಲಿಸಿ' : 'Stop'}</span>
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-4 h-4 text-emerald-300" />
-                    <span>{currentLanguage === 'kn' ? 'ಈ ಪುಟವನ್ನು ವಿವರಿಸಿ' : 'Explain This Page'}</span>
+                    <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
+                    <span>{currentLanguage === 'kn' ? 'ಪುಟ ವಿವರಿಸಿ' : 'Explain Page'}</span>
                   </>
                 )}
               </button>
@@ -369,21 +369,21 @@ export const KisanVoiceGuideBar = ({
               {/* 3. Audio Tour Modal Trigger */}
               <button
                 onClick={onOpenVoiceTour}
-                className="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-teal-900/80 hover:bg-teal-800 text-teal-100 hover:text-white border border-teal-600/60 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer hover:scale-102"
+                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-teal-900/80 hover:bg-teal-800 text-teal-100 hover:text-white border border-teal-600/60 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer hover:scale-102"
                 title="Open step-by-step beginner voice tutorial"
               >
-                <Headphones className="w-4 h-4 text-teal-300" />
-                <span>{currentLanguage === 'kn' ? '೫ ಹಂತದ ಧ್ವನಿ ಗೈಡ್' : '5-Step Audio Tour'}</span>
+                <Headphones className="w-3.5 h-3.5 text-teal-300" />
+                <span>{currentLanguage === 'kn' ? '೫ ಹಂತದ ಗೈಡ್' : 'Audio Tour'}</span>
               </button>
 
               {/* 4. Quick Spoken Voice Questions Modal Button */}
               <button
                 onClick={() => setIsQuestionsModalOpen(true)}
-                className="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-400/50 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer hover:scale-102"
+                className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-white border border-amber-400/50 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer hover:scale-102"
                 title="Browse and listen to popular spoken farmer queries"
               >
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span>{currentLanguage === 'kn' ? 'ಧ್ವನಿ ಪ್ರಶ್ನೆಗಳು' : 'Voice Questions'}</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <span>{currentLanguage === 'kn' ? 'ಧ್ವನಿ ಪ್ರಶ್ನೆಗಳು' : 'Questions'}</span>
               </button>
 
             </div>

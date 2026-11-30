@@ -57,64 +57,66 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emerald-900/10 shadow-sm w-full max-w-full">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
-          <div className="flex items-center justify-between h-16 sm:h-18 gap-2">
+        <div className="w-full px-2 sm:px-4 lg:px-6">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-1 sm:gap-2">
             
-            {/* Logo & Brand */}
+            {/* 1. Left: Logo & Brand */}
             <div 
-              className="flex items-center space-x-2 sm:space-x-3 shrink-0 cursor-pointer" 
+              className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0 cursor-pointer" 
               onClick={() => setActiveTab('MARKET')}
             >
               <div className="relative shrink-0 group">
                 <img 
                   src="/agrimitra-logo.jpg" 
                   alt="AgriMitra AI Logo" 
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover shadow-md ring-2 ring-emerald-600/30 group-hover:scale-105 group-hover:ring-emerald-500 transition-all"
+                  className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover shadow-md ring-2 ring-emerald-600/30 group-hover:scale-105 group-hover:ring-emerald-500 transition-all"
                 />
-                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-600 border-2 border-white rounded-full flex items-center justify-center text-[7px] text-white font-black shadow-xs">
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-600 border-2 border-white rounded-full flex items-center justify-center text-[6px] text-white font-black shadow-xs">
                   ✓
                 </span>
               </div>
               <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-lg sm:text-2xl font-black tracking-tight text-slate-900 font-sans">
+                <div className="flex items-center gap-1">
+                  <span className="text-base sm:text-xl font-black tracking-tight text-slate-900 font-sans">
                     Agri<span className="text-emerald-700">Mitra</span>
                   </span>
-                  <span className="bg-emerald-100 text-emerald-800 text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider border border-emerald-300">
+                  <span className="bg-emerald-100 text-emerald-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider border border-emerald-300">
                     AI
                   </span>
                 </div>
-                <p className="text-[10px] sm:text-[11px] font-medium text-emerald-800 hidden md:block">
+                <p className="text-[10px] font-medium text-emerald-800 hidden 2xl:block">
                   {t('tagline')}
                 </p>
               </div>
             </div>
 
-            {/* Desktop Center Navigation Tabs (Only visible on xl screens to prevent header crowding) */}
-            <nav className="hidden xl:flex items-center space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80">
+            {/* 2. Center: Desktop Core Navigation Tabs (Visible on lg/xl/2xl screens without crowding) */}
+            <nav className="hidden lg:flex items-center space-x-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 shrink-0">
               <button
                 onClick={() => setActiveTab('MARKET')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'MARKET'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Live Mandi Marketplace"
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>{t('navMarket')}</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span>Mandi</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('BIDDING')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
                   activeTab === 'BIDDING'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Live Stock-Style Bidding Floor"
               >
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>{t('navBidding')}</span>
-                <span className="relative flex h-1.5 w-1.5">
+                <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                <span>Bidding</span>
+                <span className="relative flex h-1.5 w-1.5 ml-0.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-500"></span>
                 </span>
@@ -122,75 +124,79 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
 
               <button
                 onClick={() => setActiveTab('STORE')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'STORE'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Agri Store & Loyalty Rewards"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span>{t('navStore')}</span>
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>Store</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('LOGISTICS')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'LOGISTICS'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Smart Logistics & Transport Booking"
               >
-                <Truck className="w-3.5 h-3.5 text-amber-400" />
-                <span>{t('navLogistics')}</span>
+                <Truck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Logistics</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('INTELLIGENCE')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'INTELLIGENCE'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Agmarknet Intelligence & AI Forecasting"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>{t('navIntelligence')}</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Forecast</span>
               </button>
 
               <button
                 onClick={() => setActiveTab('ADMIN')}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   activeTab === 'ADMIN'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
+                title="Admin Oversight & Auditing"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>{t('navAdmin')}</span>
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                <span>Admin</span>
               </button>
             </nav>
 
-            {/* Right Controls: Voice Guide Tour, Language Dropdown, Role Switcher, Wallet/Points, Profile & List Action */}
-            <div className="flex items-center space-x-1 sm:space-x-2 shrink-0">
+            {/* 3. Right Controls: All icons guaranteed 100% visible on Desktop & Mobile */}
+            <div className="flex items-center space-x-1 sm:space-x-1.5 shrink-0">
 
               {/* Quick Voice Tour Trigger */}
               {onOpenVoiceTour && (
                 <button
                   onClick={onOpenVoiceTour}
-                  className="flex items-center space-x-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-bold transition-all shadow-xs cursor-pointer hover:scale-103"
-                  title="5-Step Audio Tour for Farmers"
+                  className="flex items-center space-x-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-bold transition-all shadow-xs cursor-pointer hover:scale-103 shrink-0"
+                  title="5-Step Beginner Audio Tour"
                 >
-                  <Headphones className="w-3.5 h-3.5 text-emerald-800" />
-                  <span className="hidden sm:inline font-bold">
+                  <Headphones className="w-3.5 h-3.5 text-emerald-800 shrink-0" />
+                  <span className="hidden xl:inline font-bold">
                     {currentLanguage === 'kn' ? 'ಧ್ವನಿ ಗೈಡ್' : currentLanguage === 'hi' ? 'आवाज गाइड' : 'Voice Guide'}
                   </span>
                 </button>
               )}
 
               {/* Compact Language Selector Dropdown */}
-              <div className="relative" ref={langDropdownRef}>
+              <div className="relative shrink-0" ref={langDropdownRef}>
                 <button
                   onClick={() => setIsLangOpen(!isLangOpen)}
-                  className="flex items-center space-x-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs cursor-pointer"
+                  className="flex items-center space-x-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
                   title="Select Language / ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"
                 >
                   <Globe2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -257,43 +263,43 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
                 )}
               </div>
 
-              {/* Role Switcher Pill */}
-              <div className="flex items-center bg-emerald-50 border border-emerald-200 rounded-lg p-0.5 sm:p-1 text-[11px] sm:text-xs">
+              {/* Space-Optimized Role Switcher: All 3 icons visible on both desktop & mobile with zero clipping */}
+              <div className="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5 text-xs shrink-0">
                 <button
                   onClick={() => setUserRole('FARMER')}
-                  className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-semibold transition-all flex items-center gap-1 ${
+                  className={`px-1.5 sm:px-2 py-1 rounded-md font-bold transition-all flex items-center gap-1 cursor-pointer ${
                     userRole === 'FARMER'
                       ? 'bg-emerald-700 text-white shadow-xs'
-                      : 'text-emerald-800 hover:bg-emerald-100'
+                      : 'text-slate-600 hover:text-emerald-800 hover:bg-slate-200/60'
                   }`}
-                  title="Farmer View"
+                  title="Switch to Farmer View (ರೈತ)"
                 >
-                  <span>👨‍🌾</span>
-                  <span className="hidden sm:inline">{t('farmer')}</span>
+                  <span className="text-xs">👨‍🌾</span>
+                  <span className="hidden 2xl:inline">{t('farmer')}</span>
                 </button>
                 <button
                   onClick={() => setUserRole('BUYER')}
-                  className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-semibold transition-all flex items-center gap-1 ${
+                  className={`px-1.5 sm:px-2 py-1 rounded-md font-bold transition-all flex items-center gap-1 cursor-pointer ${
                     userRole === 'BUYER'
                       ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-amber-800 hover:bg-amber-100'
+                      : 'text-slate-600 hover:text-amber-800 hover:bg-slate-200/60'
                   }`}
-                  title="Buyer View"
+                  title="Switch to Buyer View (ಖರೀದಿದಾರ)"
                 >
-                  <span>💼</span>
-                  <span className="hidden sm:inline">{t('buyer')}</span>
+                  <span className="text-xs">💼</span>
+                  <span className="hidden 2xl:inline">{t('buyer')}</span>
                 </button>
                 <button
                   onClick={() => setUserRole('ADMIN')}
-                  className={`px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-semibold transition-all flex items-center gap-1 ${
+                  className={`px-1.5 sm:px-2 py-1 rounded-md font-bold transition-all flex items-center gap-1 cursor-pointer ${
                     userRole === 'ADMIN'
                       ? 'bg-slate-800 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-200'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                   }`}
-                  title="Admin View"
+                  title="Switch to Admin Oversight View"
                 >
-                  <span>🛡️</span>
-                  <span className="hidden sm:inline">{t('admin')}</span>
+                  <span className="text-xs">🛡️</span>
+                  <span className="hidden 2xl:inline">{t('admin')}</span>
                 </button>
               </div>
 
@@ -301,41 +307,36 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
               {userRole === 'FARMER' ? (
                 <div 
                   onClick={() => setActiveTab('STORE')}
-                  className="flex items-center space-x-1 sm:space-x-1.5 bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-300 text-amber-900 px-2 sm:px-2.5 py-1 rounded-xl cursor-pointer hover:border-amber-400 transition-all shadow-xs group"
-                  title="Loyalty Points. Redeem in Agri Store!"
+                  className="flex items-center space-x-1 bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-300 text-amber-900 px-2 py-1 rounded-xl cursor-pointer hover:border-amber-400 transition-all shadow-xs shrink-0"
+                  title="Farmer Loyalty Reward Points. Click to redeem in Agri Store!"
                 >
-                  <span className="text-xs sm:text-sm">🪙</span>
-                  <div className="leading-tight">
-                    <span className="text-[9px] uppercase font-bold text-amber-700 hidden sm:block">Points</span>
-                    <span className="text-xs font-black text-amber-950 font-mono">
-                      {farmerProfile.rewardPoints}
-                    </span>
-                  </div>
+                  <span className="text-xs">🪙</span>
+                  <span className="text-xs font-black text-amber-950 font-mono">
+                    {farmerProfile.rewardPoints}
+                  </span>
+                  <span className="hidden 2xl:inline text-[9px] uppercase font-bold text-amber-700">pts</span>
                 </div>
               ) : (
                 <div 
                   onClick={onOpenWallet}
-                  className="flex items-center space-x-1 sm:space-x-1.5 bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-300 text-emerald-950 px-2 sm:px-2.5 py-1 rounded-xl cursor-pointer hover:border-emerald-400 transition-all shadow-xs group"
-                  title="Buyer Prepaid Wallet. Click to view or add funds."
+                  className="flex items-center space-x-1 bg-gradient-to-r from-emerald-50 to-teal-100 border border-emerald-300 text-emerald-950 px-2 py-1 rounded-xl cursor-pointer hover:border-emerald-400 transition-all shadow-xs shrink-0"
+                  title="Buyer Prepaid Wallet. Click to add funds."
                 >
-                  <Wallet className="w-3.5 h-3.5 text-emerald-700" />
-                  <div className="leading-tight">
-                    <span className="text-[9px] uppercase font-bold text-emerald-800 hidden sm:block">Wallet</span>
-                    <span className="text-xs font-black text-emerald-950 font-mono">
-                      ₹{(buyerProfile.walletBalance / 1000).toFixed(0)}k
-                    </span>
-                  </div>
+                  <Wallet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <span className="text-xs font-black text-emerald-950 font-mono">
+                    ₹{(buyerProfile.walletBalance / 1000).toFixed(0)}k
+                  </span>
                 </div>
               )}
 
               {/* Profile / Registration Button */}
               <button
                 onClick={onOpenAuth}
-                className="flex items-center space-x-1 px-2 py-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs"
-                title="Profile / Registration"
+                className="flex items-center space-x-1 px-2 py-1 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
+                title="User Profile & Verification"
               >
-                <UserCheck className="w-3.5 h-3.5 text-emerald-700" />
-                <span className="max-w-[65px] sm:max-w-[80px] truncate hidden sm:inline">
+                <UserCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="max-w-[70px] truncate hidden md:inline text-xs">
                   {userRole === 'FARMER' ? farmerProfile.name.split(' ')[0] : buyerProfile.name.split(' ')[0]}
                 </span>
               </button>
@@ -344,11 +345,11 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
               {userRole === 'FARMER' && (
                 <button
                   onClick={onOpenNewListing}
-                  className="flex items-center space-x-1 bg-gradient-to-r from-emerald-700 to-green-600 hover:from-emerald-800 text-white px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all hover:scale-105 active:scale-95"
+                  className="flex items-center space-x-1 bg-gradient-to-r from-emerald-700 to-green-600 hover:from-emerald-800 text-white px-2 sm:px-2.5 py-1 rounded-xl text-xs font-bold shadow-xs transition-all hover:scale-102 shrink-0 cursor-pointer"
                   title="List New Crop Produce"
                 >
-                  <PlusCircle className="w-3.5 h-3.5" />
-                  <span className="hidden md:inline">{t('listProduce')}</span>
+                  <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden xl:inline">{t('listProduce')}</span>
                 </button>
               )}
 
@@ -357,8 +358,8 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
           </div>
         </div>
 
-        {/* Secondary Sub-navigation Bar for Tablet / Small Desktop (between sm and xl) */}
-        <div className="xl:hidden flex items-center justify-around bg-slate-100 border-t border-slate-200 py-1.5 px-2 text-xs font-bold text-slate-700 overflow-x-auto scrollbar-none w-full max-w-full">
+        {/* Secondary Sub-navigation Bar for Tablet screens (between sm: 640px and lg: 1024px) */}
+        <div className="hidden sm:flex lg:hidden items-center justify-around bg-slate-100 border-t border-slate-200 py-1.5 px-2 text-xs font-bold text-slate-700 overflow-x-auto scrollbar-none w-full max-w-full">
           <button
             onClick={() => setActiveTab('MARKET')}
             className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition-colors ${
@@ -422,66 +423,66 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
       </header>
 
       {/* Mobile Bottom Navigation Bar (Fixed for Mobile Screens < sm: 640px) */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-1.5 px-2 flex items-center justify-around shadow-2xl safe-bottom">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 py-1 px-1 flex items-center justify-around shadow-2xl safe-bottom w-full">
         <button
           onClick={() => setActiveTab('MARKET')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
             activeTab === 'MARKET' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <Layers className="w-4 h-4 mb-0.5" />
-          <span>{t('navMarket')}</span>
+          <Layers className="w-4 h-4 mb-0.5 shrink-0" />
+          <span className="truncate">Mandi</span>
         </button>
 
         <button
           onClick={() => setActiveTab('BIDDING')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors relative ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors relative ${
             activeTab === 'BIDDING' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <TrendingUp className="w-4 h-4 mb-0.5" />
-          <span>{t('navBidding')}</span>
+          <TrendingUp className="w-4 h-4 mb-0.5 shrink-0" />
+          <span className="truncate">Bidding</span>
           <span className="absolute top-1 right-2 w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
         </button>
 
         <button
           onClick={() => setActiveTab('STORE')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
             activeTab === 'STORE' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <ShoppingBag className="w-4 h-4 mb-0.5" />
-          <span>{t('navStore')}</span>
+          <ShoppingBag className="w-4 h-4 mb-0.5 shrink-0" />
+          <span className="truncate">Store</span>
         </button>
 
         <button
           onClick={() => setActiveTab('LOGISTICS')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
             activeTab === 'LOGISTICS' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <Truck className="w-4 h-4 mb-0.5 text-amber-500" />
-          <span>{t('navLogistics')}</span>
+          <Truck className="w-4 h-4 mb-0.5 text-amber-500 shrink-0" />
+          <span className="truncate">Logistics</span>
         </button>
 
         <button
           onClick={() => setActiveTab('INTELLIGENCE')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
             activeTab === 'INTELLIGENCE' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <Sparkles className="w-4 h-4 mb-0.5 text-amber-500" />
-          <span>{t('navIntelligence')}</span>
+          <Sparkles className="w-4 h-4 mb-0.5 text-amber-500 shrink-0" />
+          <span className="truncate">Forecast</span>
         </button>
 
         <button
           onClick={() => setActiveTab('ADMIN')}
-          className={`flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
             activeTab === 'ADMIN' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
-          <ShieldCheck className="w-4 h-4 mb-0.5" />
-          <span>{t('navAdmin')}</span>
+          <ShieldCheck className="w-4 h-4 mb-0.5 shrink-0" />
+          <span className="truncate">Admin</span>
         </button>
       </div>
     </>

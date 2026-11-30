@@ -83,8 +83,8 @@ export const App = () => {
         </div>
       )}
 
-      {/* 4. Main Body Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 overflow-hidden">
+      {/* 4. Main Body Container (with safe bottom padding for mobile navigation bar) */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-2 sm:px-6 lg:px-8 pt-3 pb-20 sm:py-8 overflow-hidden">
         {activeTab === 'MARKET' && (
           <MarketplaceView
             onOpenNewListing={() => setIsNewListingModalOpen(true)}

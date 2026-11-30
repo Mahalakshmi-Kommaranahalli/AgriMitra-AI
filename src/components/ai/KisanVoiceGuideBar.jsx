@@ -31,7 +31,8 @@ export const KisanVoiceGuideBar = ({
     currentLanguage, 
     setCurrentLanguage, 
     langObj, 
-    showToast 
+    showToast,
+    directSellFromAIAdvice
   } = useApp();
 
   const [isListening, setIsListening] = useState(false);
@@ -79,7 +80,13 @@ export const KisanVoiceGuideBar = ({
       setSpokenFeedback({
         type: 'query',
         query: originalTranscript,
-        text: response.text
+        title: response.title || (currentLanguage === 'kn' ? 'ಸ್ಮಾರ್ಟ್ ಬೆಳೆ ಮಾರಾಟ ಸಲಹೆ' : 'Smart Produce Selling Advice'),
+        text: response.text,
+        buyerMatches: response.buyerMatches || null,
+        steps: response.steps || null,
+        actionData: response.actionData || null,
+        audioPrompt: response.audioPrompt,
+        phoneticAudioPrompt: response.phoneticAudioPrompt
       });
 
       if (response.audioPrompt) {
@@ -208,6 +215,8 @@ export const KisanVoiceGuideBar = ({
 
   // Farmer Question Catalog (Multilingual)
   const farmerQuestions = currentLanguage === 'kn' ? [
+    { icon: '🍅', title: 'ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?', query: 'ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?', category: 'ಸಿಗ್ನೇಚರ್ ಧ್ವನಿ ಮಾರಾಟ 🏆' },
+    { icon: '🛡️', title: 'ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ಮತ್ತು ಬೆಳೆ ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ?', query: 'ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ', category: 'ರೋಗ ನಿಯಂತ್ರಣ (उपाय)' },
     { icon: '🌾', title: 'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?', query: 'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?', category: 'ಮಂಡಿ ಬೆಲೆ' },
     { icon: '🧅', title: 'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?', query: 'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?', category: 'ಲೈವ್ ಬಿಡ್' },
     { icon: '➕', title: 'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ (ಶೂನ್ಯ ಕಮಿಷನ್)', query: 'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ', category: 'ಬೆಳೆ ಮಾರಾಟ' },
@@ -215,6 +224,8 @@ export const KisanVoiceGuideBar = ({
     { icon: '🚚', title: 'ಹೊಲದಿಂದ ಮಂಡಿಗೆ ಪಿಕಪ್ ವಾಹನ ಬುಕ್ ಮಾಡಿ', query: 'ಸಾರಿಗೆ ಲಾರಿ ಬುಕ್ ಮಾಡಿ', category: 'ಸ್ಮಾರ್ಟ್ ಸಾರಿಗೆ' },
     { icon: '🎧', title: 'ಅಗ್ರಿಮಿತ್ರ ಹೇಗೆ ಬಳಸುವುದು? (೫ ಹಂತದ ಟೂರ್)', query: 'ಕಲಿಸು', category: 'ಆಡಿಯೋ ಗೈಡ್' }
   ] : currentLanguage === 'hi' ? [
+    { icon: '🍅', title: 'मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?', query: 'मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?', category: 'हस्ताक्षर फसल बिक्री 🏆' },
+    { icon: '🛡️', title: 'गन्ने का तांबा रोग एवं फसल रोग नियंत्रण के उपाय?', query: 'गन्ने का तांबा रोग नियंत्रण उपाय', category: 'रोग नियंत्रण (उपाय)' },
     { icon: '🌾', title: 'गेहूं का आज का मंडी भाव क्या है?', query: 'गेहूं का आज का मंडी भाव क्या है?', category: 'मंडी भाव' },
     { icon: '🧅', title: 'प्याज की सबसे ऊंची लाइव बोली कौन सी है?', query: 'प्याज की सबसे अच्छी बोली कौन सी है?', category: 'लाइव बोली' },
     { icon: '➕', title: 'नई फसल दर्ज करें (0% दलाली)', query: 'नई फसल दर्ज करें', category: 'फसल बिक्री' },
@@ -222,6 +233,8 @@ export const KisanVoiceGuideBar = ({
     { icon: '🚚', title: 'खेत से मंडी तक गाड़ी बुक करें', query: 'गाड़ी बुक करें', category: 'ट्रांसपोर्ट' },
     { icon: '🎧', title: 'एग्रीमित्र कैसे चलाएं? (5 चरण गाइड)', query: 'सीखना है', category: 'ऑडियो गाइड' }
   ] : [
+    { icon: '🍅', title: 'I have 500 kg of tomatoes. Where can I sell them?', query: 'I have 500 kg of tomatoes. Where can I sell them?', category: 'Signature Voice Selling 🏆' },
+    { icon: '🛡️', title: 'Sugarcane rust & crop disease control remedies?', query: 'Sugarcane rust disease control remedies', category: 'Crop Doctor (Remedy)' },
     { icon: '🌾', title: 'What is today wheat Mandi rate?', query: 'Today Wheat Mandi rate?', category: 'Mandi Price' },
     { icon: '🧅', title: 'What is highest live bid on Onion?', query: 'What is the highest live bid on Onion?', category: 'Live Bids' },
     { icon: '➕', title: 'List New Crop Produce (0% Commission)', query: 'List new crop produce', category: 'Crop Selling' },
@@ -232,25 +245,28 @@ export const KisanVoiceGuideBar = ({
 
   // Quick Chips in Bar
   const promptChips = currentLanguage === 'kn' ? [
+    { label: '🍅 500 ಕೆಜಿ ಟೊಮೇಟೊ ಮಾರಾಟ', action: () => handleSelectVoicePrompt('ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?') },
+    { label: '🛡️ ರೋಗ ನಿಯಂತ್ರಣ (ಉಪಾಯ)', action: () => handleSelectVoicePrompt('ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ') },
     { label: 'ಈ ಪುಟವನ್ನು ವಿವರಿಸಿ', action: handleExplainCurrentPage },
     { label: 'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ', action: () => handleSelectVoicePrompt('ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ') },
     { label: 'ಲೈವ್ ಬಿಡ್ಡಿಂಗ್', action: () => handleSelectVoicePrompt('ಲೈವ್ ಬಿಡ್ಡಿಂಗ್') },
     { label: 'ಪಿಕಪ್ ಲಾರಿ ಬುಕ್ ಮಾಡಿ', action: () => handleSelectVoicePrompt('ಸಾರಿಗೆ ಲಾರಿ ಬುಕ್ ಮಾಡಿ') },
-    { label: 'ಗೋಧಿ ಮಂಡಿ ದರ', action: () => handleSelectVoicePrompt('ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?') },
     { label: '೫ ಹಂತದ ಧ್ವನಿ ಟೂರ್', action: onOpenVoiceTour }
   ] : currentLanguage === 'hi' ? [
+    { label: '🍅 500 किलो टमाटर कहाँ बेचें?', action: () => handleSelectVoicePrompt('मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?') },
+    { label: '🛡️ रोग नियंत्रण (उपाय)', action: () => handleSelectVoicePrompt('गन्ने का तांबा रोग नियंत्रण उपाय') },
     { label: 'इस पेज को समझाएं', action: handleExplainCurrentPage },
     { label: 'नई फसल दर्ज करें', action: () => handleSelectVoicePrompt('नई फसल दर्ज करें') },
     { label: 'लाइव बोली कक्ष', action: () => handleSelectVoicePrompt('लाइव बोली') },
     { label: 'गाड़ी बुक करें', action: () => handleSelectVoicePrompt('गाड़ी बुक करें') },
-    { label: 'गेहूं मंडी भाव', action: () => handleSelectVoicePrompt('गेहूं का आज का मंडी भाव क्या है?') },
     { label: '5-चरण गाइड', action: onOpenVoiceTour }
   ] : [
+    { label: '🍅 Sell 500 kg Tomatoes', action: () => handleSelectVoicePrompt('I have 500 kg of tomatoes. Where can I sell them?') },
+    { label: '🛡️ Disease Control (Remedy)', action: () => handleSelectVoicePrompt('Sugarcane rust disease control remedies') },
     { label: 'Explain this page', action: handleExplainCurrentPage },
     { label: 'List new crop produce', action: () => handleSelectVoicePrompt('List new crop produce') },
     { label: 'Go to Live Bidding', action: () => handleSelectVoicePrompt('Go to Live Bidding') },
     { label: 'Book pickup truck', action: () => handleSelectVoicePrompt('Book pickup truck') },
-    { label: 'Wheat Mandi Rate', action: () => handleSelectVoicePrompt('Today Wheat Mandi rate?') },
     { label: '5-Step Voice Tour', action: onOpenVoiceTour }
   ];
 
@@ -423,9 +439,50 @@ export const KisanVoiceGuideBar = ({
                         {spokenFeedback.title}
                       </h5>
                     )}
-                    <p className="font-medium leading-relaxed">
+                    <p className="font-medium leading-relaxed whitespace-pre-wrap">
                       {spokenFeedback.text}
                     </p>
+
+                    {/* Matched Buyer Action Card for Direct Produce Selling */}
+                    {spokenFeedback.buyerMatches && spokenFeedback.buyerMatches.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-emerald-500/40 space-y-2">
+                        <div className="flex items-center justify-between text-xs font-bold text-amber-300">
+                          <span>{currentLanguage === 'kn' ? '🏆 ಗರಿಷ್ಠ ದರದ ಪರಿಶೀಲಿತ ಖರೀದಿದಾರರ ಆಫರ್:' : currentLanguage === 'hi' ? '🏆 सर्वोत्तम सत्यापित खरीदार बोली:' : '🏆 Top Matched Verified Buyer:'}</span>
+                          <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/30 font-bold">
+                            0% Commission
+                          </span>
+                        </div>
+
+                        {spokenFeedback.buyerMatches.slice(0, 1).map((b, idx) => (
+                          <div key={idx} className="p-3 rounded-xl bg-white/10 border border-emerald-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="font-extrabold text-white text-xs sm:text-sm">{b.buyerName}</span>
+                                <span className="text-[10px] bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded font-bold border border-amber-400/30">
+                                  ★ {b.rating}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-emerald-200 mt-0.5">
+                                {b.deliveryTerms} • <strong className="text-white">₹{b.pricePerUnit}/Qtl</strong> (ಒಟ್ಟು: <strong className="text-amber-300">₹{b.totalAmount?.toLocaleString()}</strong>)
+                              </p>
+                            </div>
+
+                            {spokenFeedback.actionData && (
+                              <button
+                                onClick={() => {
+                                  directSellFromAIAdvice(spokenFeedback.actionData);
+                                  setSpokenFeedback(null);
+                                }}
+                                className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-extrabold rounded-xl text-xs shadow-lg hover:scale-102 active:scale-98 transition-all cursor-pointer shrink-0 flex items-center justify-center gap-1.5 border border-emerald-300/40"
+                              >
+                                <span>🤝</span>
+                                <span>{currentLanguage === 'kn' ? 'ಈಗಲೇ ₹10,250 ಕ್ಕೆ ಮಾರಾಟ ಮಾಡಿ' : currentLanguage === 'hi' ? 'तुरंत ₹10,250 में बेचें' : 'Sell Now for ₹10,250'}</span>
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 

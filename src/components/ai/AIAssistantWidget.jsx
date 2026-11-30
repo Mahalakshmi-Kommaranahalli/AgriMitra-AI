@@ -33,7 +33,8 @@ export const AIAssistantWidget = ({
     setCurrentLanguage, 
     langObj, 
     t, 
-    showToast 
+    showToast,
+    directSellFromAIAdvice
   } = useApp();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -139,7 +140,13 @@ export const AIAssistantWidget = ({
       const aiMsg = {
         id: Date.now() + 1,
         sender: 'ai',
+        title: response.title || null,
         text: response.text,
+        audioPrompt: response.audioPrompt,
+        phoneticAudioPrompt: response.phoneticAudioPrompt,
+        buyerMatches: response.buyerMatches || null,
+        steps: response.steps || null,
+        actionData: response.actionData || null,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
 
@@ -225,49 +232,59 @@ export const AIAssistantWidget = ({
   };
 
   const quickPills = currentLanguage === 'kn' ? [
+    'ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?',
+    'ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ',
     'ಈ ಪುಟವನ್ನು ವಿವರಿಸಿ',
     'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ',
     'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?',
-    'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?',
-    'ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
-    'ಅಗ್ರಿಮಿತ್ರ ಹೇಗೆ ಬಳಸುವುದು?'
+    'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?'
   ] : currentLanguage === 'hi' ? [
+    'मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?',
+    'गन्ने का तांबा रोग नियंत्रण उपाय',
     'इस पेज को समझाएं',
     'नई फसल दर्ज करें',
     'गेहूं का आज का भाव?',
-    'प्याज की सबसे अच्छी बोली कौन सी है?',
-    'लाइव बोली कैसे काम करती है?',
-    'एग्रीमित्र कैसे चलाएं?'
+    'प्याज की सबसे अच्छी बोली कौन सी है?'
   ] : [
+    'I have 500 kg of tomatoes. Where can I sell them?',
+    'Sugarcane rust disease control remedies',
     'Explain this page',
     'List new crop produce',
     'Today Wheat Mandi rate?',
-    'What is the highest live bid on Onion?',
-    'How does live stock bidding work?',
-    'How to use AgriMitra?'
+    'What is the highest live bid on Onion?'
   ];
 
   return (
     <>
-      {/* Floating Activation Button */}
+      {/* Floating Activation Button with Glowing Audio Soundwaves (Inspired by Photo) */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 flex items-center space-x-2 bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-600 hover:from-emerald-800 hover:to-green-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-white/40 transition-all duration-300 hover:scale-105 group"
-          title="Open AgriMitra Multilingual AI Assistant"
+          className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 flex items-center space-x-2.5 bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-600 hover:from-emerald-800 hover:to-green-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-emerald-300/60 transition-all duration-300 hover:scale-105 active:scale-95 group cursor-pointer relative"
+          title="Open AgriMitra Multilingual AI Voice Assistant"
         >
-          <div className="relative shrink-0">
+          {/* Holographic wave pulses */}
+          <span className="absolute -inset-1 rounded-full bg-emerald-400 opacity-40 animate-ping [animation-duration:3s]"></span>
+          <span className="absolute -inset-2 rounded-full bg-green-500 opacity-20 animate-pulse"></span>
+
+          <div className="relative shrink-0 flex items-center justify-center">
             <img 
               src="/agrimitra-logo.jpg" 
               alt="AgriMitra AI" 
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-white/70 shadow-sm"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-2 ring-amber-300/80 shadow-sm"
             />
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
-            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white"></span>
+            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-amber-400 rounded-full border border-white flex items-center justify-center">
+              <span className="w-1.5 h-1.5 bg-emerald-950 rounded-full"></span>
+            </span>
           </div>
           <div className="text-left hidden sm:block">
-            <div className="text-xs font-black leading-none">AgriMitra AI</div>
-            <div className="text-[10px] text-emerald-100 font-medium">22 Indian Languages + Voice</div>
+            <div className="text-xs font-black leading-tight flex items-center gap-1 text-white">
+              <span>AgriMitra Voice AI</span>
+              <span className="text-[9px] bg-amber-400/30 text-amber-200 px-1 rounded font-bold">🎙️ Spoken</span>
+            </div>
+            <div className="text-[10px] text-emerald-100 font-medium">
+              {currentLanguage === 'kn' ? 'ಮಾತನಾಡಿ / Tap to Speak' : currentLanguage === 'hi' ? 'बोलकर पूछें / Live Voice' : '22 Languages • Spoken Audio'}
+            </div>
           </div>
         </button>
       )}
@@ -353,6 +370,106 @@ export const AIAssistantWidget = ({
                       : 'bg-emerald-700 text-white font-medium'
                   }`}>
                     {msg.text}
+
+                    {/* Spoken Audio Replay */}
+                    {isAi && msg.audioPrompt && (
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <button
+                          onClick={() => {
+                            setIsSpeaking(true);
+                            aiVoiceService.speakText(
+                              msg.audioPrompt, 
+                              langObj.speechCode, 
+                              () => setIsSpeaking(false), 
+                              msg.phoneticAudioPrompt
+                            );
+                          }}
+                          className="text-[11px] font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200 cursor-pointer transition-all hover:scale-102"
+                        >
+                          <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>{currentLanguage === 'kn' ? 'ಧ್ವನಿ ಮರುಪ್ಲೇ ಮಾಡಿ 🔊' : currentLanguage === 'hi' ? 'आवाज़ दोबारा सुनें 🔊' : 'Replay Spoken Advice 🔊'}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Interactive Matched Buyer Cards (Signature Voice Produce Selling) */}
+                    {isAi && msg.buyerMatches && msg.buyerMatches.length > 0 && (
+                      <div className="mt-3 pt-3 border-t border-slate-200/80 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-extrabold text-emerald-900 flex items-center gap-1">
+                            <span>🏆</span>
+                            <span>{currentLanguage === 'kn' ? 'ಪರಿಶೀಲಿಸಿದ ಟಾಪ್ ಖರೀದಿದಾರರು' : currentLanguage === 'hi' ? 'सत्यापित खरीदार बोलियां' : 'Top Verified Buyer Offers'}</span>
+                          </span>
+                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded-full border border-emerald-300">
+                            0% Commission
+                          </span>
+                        </div>
+
+                        {msg.buyerMatches.map((b, idx) => (
+                          <div 
+                            key={idx}
+                            className={`p-2.5 rounded-xl border text-left transition-all ${
+                              idx === 0 
+                                ? 'bg-gradient-to-r from-emerald-50/90 to-amber-50/70 border-emerald-400/80 shadow-xs' 
+                                : 'bg-slate-50 border-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-extrabold text-slate-900 text-xs">{b.buyerName}</span>
+                                {idx === 0 && (
+                                  <span className="text-[9px] bg-amber-500 text-white font-bold px-1 rounded shadow-2xs">
+                                    ★ Top Match
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-xs font-black text-emerald-700">
+                                ₹{b.pricePerUnit}/Qtl
+                              </span>
+                            </div>
+
+                            <div className="mt-1 flex items-center justify-between text-[11px] text-slate-600">
+                              <span>{b.deliveryTerms}</span>
+                              <span className="font-bold text-slate-900">
+                                {currentLanguage === 'kn' ? 'ಒಟ್ಟು:' : currentLanguage === 'hi' ? 'कुल:' : 'Total:'} ₹{b.totalAmount?.toLocaleString()}
+                              </span>
+                            </div>
+
+                            {/* If top match has direct actionData, allow 1-click sell */}
+                            {idx === 0 && msg.actionData && (
+                              <button
+                                onClick={() => {
+                                  directSellFromAIAdvice(msg.actionData);
+                                }}
+                                className="w-full mt-2 py-2 px-3 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-black rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 hover:scale-101 active:scale-99 border border-emerald-400"
+                              >
+                                <span>🤝</span>
+                                <span>{currentLanguage === 'kn' ? `ಈಗಲೇ ₹${msg.actionData.totalAmount?.toLocaleString()} ಕ್ಕೆ ಮಾರಾಟ ಮಾಡಿ` : currentLanguage === 'hi' ? `तुरंत ₹${msg.actionData.totalAmount?.toLocaleString()} में बेचें` : `Sell Now for ₹${msg.actionData.totalAmount?.toLocaleString()}`}</span>
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Step-by-Step Guidance */}
+                    {isAi && msg.steps && msg.steps.length > 0 && (
+                      <div className="mt-3 pt-2.5 border-t border-slate-200/80 space-y-1.5">
+                        <span className="text-[11px] font-bold text-slate-700 block">
+                          {currentLanguage === 'kn' ? '📋 ಸರಳ ಹಂತಗಳು:' : currentLanguage === 'hi' ? '📋 आसान कदम:' : '📋 Step-by-Step Next Actions:'}
+                        </span>
+                        <div className="space-y-1">
+                          {msg.steps.map((st, sIdx) => (
+                            <div key={sIdx} className="flex items-start gap-1.5 text-[11px] text-slate-600 leading-snug">
+                              <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center shrink-0 text-[10px]">
+                                {sIdx + 1}
+                              </span>
+                              <span>{st}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Interactive Voice Confirmation Chips */}
                     {msg.promptChips && (

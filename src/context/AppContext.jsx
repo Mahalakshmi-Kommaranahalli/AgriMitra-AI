@@ -491,6 +491,66 @@ export const AppProvider = ({ children }) => {
     showToast('Bid declined by farmer.', 'info');
   };
 
+  // One-Click Direct Produce Sale from AI Voice Advice
+  const directSellFromAIAdvice = (dealData) => {
+    if (!dealData) return null;
+    const cropName = dealData.cropName || 'Desi Tomato (F1 Hybrid)';
+    const quantity = Number(dealData.quantity) || 5;
+    const pricePerUnit = Number(dealData.pricePerUnit) || 2050;
+    const totalAmount = Number(dealData.totalAmount) || (quantity * pricePerUnit);
+    const buyerName = dealData.buyerName || 'Reliance Retail Fresh Agro';
+    const buyerCompany = dealData.buyerCompany || 'Reliance Retail Ltd (Agri Division)';
+    const deliveryTerms = dealData.deliveryTerms || 'Farm-Gate Direct Pickup (Included)';
+
+    const pointsEarned = calculateRewardPoints(totalAmount, 'Grade A');
+
+    // Update farmer loyalty points
+    setFarmerProfile(prev => ({
+      ...prev,
+      rewardPoints: prev.rewardPoints + pointsEarned
+    }));
+
+    // Create official transaction
+    const newTxn = {
+      id: `TXN-AGRI-${Date.now().toString().slice(-6)}`,
+      listingId: `LIST-DIR-${Date.now().toString().slice(-4)}`,
+      cropName: cropName,
+      variety: 'Table Hybrid (Grade-A)',
+      farmerName: farmerProfile.name,
+      farmerPhone: farmerProfile.phone,
+      farmerLocation: farmerProfile.location,
+      buyerName: buyerName,
+      buyerCompany: buyerCompany,
+      quantity: quantity,
+      unit: dealData.unit || 'Quintal',
+      finalPricePerUnit: pricePerUnit,
+      totalAmount: totalAmount,
+      settlementDate: new Date().toLocaleString(),
+      status: 'SETTLED',
+      pointsEarned: pointsEarned,
+      paymentMode: 'Buyer Prepaid Wallet (Instant Settlement)',
+      receiptHash: `SHA256:${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`,
+      deliveryTerms: deliveryTerms,
+      weightSlipNo: `WS-MANDI-${Math.floor(Math.random() * 90000) + 10000}`
+    };
+
+    setTransactions(prev => [newTxn, ...prev]);
+
+    // Confetti celebration
+    try {
+      confetti({
+        particleCount: 130,
+        spread: 85,
+        origin: { y: 0.55 },
+        colors: ['#22c55e', '#16a34a', '#f59e0b', '#38bdf8', '#e11d48']
+      });
+    } catch (e) {}
+
+    showToast(`🎉 Sold ${quantity} Qtl ${cropName} to ${buyerName}! ₹${totalAmount.toLocaleString()} Settled! +${pointsEarned} Pts!`, 'success');
+    setViewingReceipt(newTxn);
+    return newTxn;
+  };
+
   const addWalletFunds = (amount, method = 'UPI Instant') => {
     const numAmount = Number(amount);
     const newBalance = buyerProfile.walletBalance + numAmount;
@@ -645,6 +705,7 @@ export const AppProvider = ({ children }) => {
         placeBid,
         acceptBid,
         rejectBid,
+        directSellFromAIAdvice,
         addWalletFunds,
         redeemStoreProduct
       }}

@@ -179,124 +179,264 @@ export class AIVoiceService {
     }
   }
 
+  // Normalize and clean speech-to-text transcriptions for common Indian phonetics & accents
+  normalizeQuery(query) {
+    let q = (query || '').toLowerCase().trim();
+
+    // Common Speech-to-Text errors in Indian English & regional transliteration:
+    // e.g. "meet monday" -> "wheat mandi", "weet" -> "wheat", "monday rate" -> "mandi rate"
+    q = q.replace(/\bmeet\b/g, 'wheat')
+         .replace(/\bweet\b/g, 'wheat')
+         .replace(/\bwait\b/g, 'wheat')
+         .replace(/\bmonday\b/g, 'mandi')
+         .replace(/\bmunde\b/g, 'mandi')
+         .replace(/\bmande\b/g, 'mandi')
+         .replace(/\bunion\b/g, 'onion')
+         .replace(/\bonion\b/g, 'onion')
+         .replace(/\bchawal\b/g, 'paddy')
+         .replace(/\brise\b/g, 'rice')
+         .replace(/\btometo\b/g, 'tomato')
+         .replace(/\btamato\b/g, 'tomato');
+
+    return q;
+  }
+
   // Multilingual Intent Resolution & Contextual AI Advice
-  processQuery(query, language = 'en', context = {}) {
-    const q = query.toLowerCase().trim();
+  processQuery(rawQuery, language = 'en', context = {}) {
+    const q = this.normalizeQuery(rawQuery);
 
-    // Check for wheat / गेहूं / ಗೋಧಿ
-    if (q.includes('wheat') || q.includes('ಗೋಧಿ') || q.includes('गेहूं') || q.includes('गहू') || q.includes('గోధుಮ') || q.includes('கோதுமை')) {
+    // 1. WHEAT / ಗೋಧಿ / गेहूं (including phonetic "meet monday", "wheat rate", etc.)
+    if (
+      q.includes('wheat') || 
+      q.includes('ಗೋಧಿ') || 
+      q.includes('ಗೆಹೂಂ') || 
+      q.includes('गेहूं') || 
+      q.includes('गहू') || 
+      q.includes('sharbati') || 
+      q.includes('lokwan') || 
+      q.includes('kanak') ||
+      (q.includes('meet') && q.includes('rate'))
+    ) {
       if (language === 'kn') {
         return {
-          text: "🌾 **ಗೋಧಿ ಮಾರುಕಟ್ಟೆ ವಿಶ್ಲೇಷಣೆ (Wheat Market Intelligence):**\nಪ್ರಸ್ತುತ ಮಂಡಿಗಳಲ್ಲಿ ಶರಬತಿ ಗೋಧಿಯ ಸರಾಸರಿ ಬೆಲೆ ₹2,450 ಪ್ರತಿ ಕ್ವಿಂಟಾಲ್ ಆಗಿದೆ.\n- **ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಅಪ್‌ಡೇಟ್:** ITC e-Choupal ಪ್ರಸ್ತುತ ₹2,620 ರ ಗರಿಷ್ಠ ಬಿಡ್ ನೀಡುತ್ತಿದೆ (+₹170 ಹೆಚ್ಚು)!\n- **AI ಸಲಹೆ:** ಮದುವೆ ಸೀಸನ್ ಕಾರಣ ಬೇಡಿಕೆ ಹೆಚ್ಚಾಗಿದೆ. ₹2,600 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಲೈವ್ ಬಿಡ್ ಸ್ವೀಕರಿಸುವುದು ನೇರ ಲಾಭದಾಯಕವಾಗಿದೆ.",
-          audioPrompt: "ಪ್ರಸ್ತುತ ಗೋಧಿಯ ಸರಾಸರಿ ದರ 2450 ರೂಪಾಯಿ. ಲೈವ್ ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ಗರಿಷ್ಠ ದರ 2620 ರೂಪಾಯಿ ಸಿಗುತ್ತಿದೆ."
+          text: `🌾 **ಗೋಧಿ ಮಾರುಕಟ್ಟೆ ತಾಜಾ ದರ & ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ (Wheat Mandi Rates):**\n\n• **ಪ್ರಸ್ತುತ APMC ಸರಾಸರಿ ಮಂಡಿ ದರ:** ₹2,450 / ಕ್ವಿಂಟಾಲ್\n• **ಕನಿಷ್ಠ - ಗರಿಷ್ಠ ದರ ಶ್ರೇಣಿ:** ₹2,320 – ₹2,580 / ಕ್ವಿಂಟಾಲ್\n• **ಅಗ್ರಿಮಿತ್ರ ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ (ITC e-Choupal):** **₹2,620** / ಕ್ವಿಂಟಾಲ್ (+₹170 ಹೆಚ್ಚುವರಿ ಲಾಭ!)\n• **Adani Agri Logistics ಬಿಡ್:** ₹2,590 / ಕ್ವಿಂಟಾಲ್\n\n💡 **AI ಶಿಫಾರಸು:** ಹಬ್ಬದ ಬೇಡಿಕೆ ಇರುವುದರಿಂದ ಲೈವ್ ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ₹2,600 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಬೆಲೆಗೆ ನೇರವಾಗಿ ಮಾರಾಟ ಮಾಡುವುದು ಅತ್ಯಂತ ಲಾಭದಾಯಕವಾಗಿದೆ. ಶೂನ್ಯ ಮಧ್ಯವರ್ತಿ ಕಮಿಷನ್!`,
+          audioPrompt: "ಗೋಧಿಯ ಪ್ರಸ್ತುತ ಸರಾಸರಿ ಮಂಡಿ ದರ 2450 ರೂಪಾಯಿ. ಲೈವ್ ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ಐಟಿಸಿ ಕಂಪನಿ 2620 ರೂಪಾಯಿ ಗರಿಷ್ಠ ದರ ನೀಡುತ್ತಿದೆ."
         };
       }
       if (language === 'hi') {
         return {
-          text: "🌾 **गेहूं बाजार विश्लेषण (Wheat Intelligence):**\nवर्तमान में एमपी और पंजाब मंडियों में शरबती गेहूं का औसत भाव ₹2,450 प्रति क्विंटल है।\n- **लाइव बिडिंग अपडेट:** आईटीसी (ITC e-Choupal) वर्तमान में ₹2,620 की उच्चतम बोली दे रहा है, जो मंडी से ₹170 अधिक है!\n- **एआई सलाह:** वर्तमान ₹2,620 की बोली स्वीकार करना अत्यधिक लाभदायक है।",
-          audioPrompt: "वर्तमान में गेहूं का औसत भाव ₹2,450 है। उच्चतम बोली ₹2,620 मिल रही है।"
+          text: `🌾 **गेहूं का आज का मंडी भाव एवं लाइव बोली (Wheat Today Rate):**\n\n• **आज का औसत मंडी भाव:** ₹2,450 / क्विंटल\n• **न्यूनतम - अधिकतम भाव:** ₹2,320 – ₹2,580 / क्विंटल\n• **एग्रीमित्र लाइव बोली (ITC Choupal):** **₹2,620** / क्विंटल (मंडी से ₹170 अधिक!)\n• **अडानी एग्री लॉजिस्टिक्स बोली:** ₹2,590 / क्विंटल\n\n💡 **एआई सलाह:** आगामी त्योहारों के कारण मांग तेज है। ₹2,600 से ऊपर की लाइव बोली तुरंत स्वीकार करें। 0% दलाली कमीशन!`,
+          audioPrompt: "गेहूं का आज का औसत मंडी भाव 2450 रुपये प्रति क्विंटल है। लाइव बोली में आईटीसी द्वारा 2620 रुपये की उच्चतम बोली मिल रही है।"
         };
       }
       return {
-        text: "🌾 **Wheat Market Intelligence:**\nCurrently Sharbati Wheat average mandi rate is ₹2,450/Qtl.\n- **Live Bidding Update:** ITC e-Choupal has placed the top competitive bid at ₹2,620/Qtl (+₹170 above standard APMC mandi)!\n- **AI Recommendation:** High procurement demand detected. Accepting bids above ₹2,600 saves intermediary commission and nets an additional ₹25,500 on a 150 Qtl lot.",
-        audioPrompt: "Currently Wheat mandi average is 2450 Rupees. Highest live bid on AgriMitra AI is 2620 Rupees per quintal."
+        text: `🌾 **Wheat (Sharbati / Lokwan) Today's Mandi & Live Bidding Rates:**\n\n• **Standard APMC Mandi Modal Rate:** ₹2,450 / Quintal\n• **Min - Max Mandi Range:** ₹2,320 – ₹2,580 / Quintal\n• **AgriMitra Live Top Bid (ITC Choupal):** **₹2,620** / Quintal (+₹170 premium above mandi!)\n• **Adani Agri Logistics Bid:** ₹2,590 / Quintal\n\n💡 **AI Recommendation:** Strong corporate export demand detected. Finalizing live bids above ₹2,600 yields an extra ₹25,500 on a 150 Qtl lot with **0% middleman commission**!`,
+        audioPrompt: "Today's Wheat mandi rate is 2,450 Rupees per quintal. ITC Choupal is offering the top live bid of 2,620 Rupees on AgriMitra."
       };
     }
 
-    // Check for onion / ಈರುಳ್ಳಿ / प्याज
-    if (q.includes('onion') || q.includes('ಈರುಳ್ಳಿ') || q.includes('ಉಳ್ಳಾಗಡ್ಡಿ') || q.includes('प्याज') || q.includes('कांदा') || q.includes('ఉల్లి') || q.includes('வெங்காயம்')) {
+    // 2. ONION / ಈರುಳ್ಳಿ / प्याज
+    if (
+      q.includes('onion') || 
+      q.includes('ಈರುಳ್ಳಿ') || 
+      q.includes('ಉಳ್ಳಾಗಡ್ಡಿ') || 
+      q.includes('प्याज') || 
+      q.includes('कांदा') || 
+      q.includes('lasalgaon') || 
+      q.includes('nashik')
+    ) {
       if (language === 'kn') {
         return {
-          text: "🧅 **ಈರುಳ್ಳಿ ಮಾರುಕಟ್ಟೆ ವಿಶ್ಲೇಷಣೆ (Nashik Red Onion):**\nಲಾಸಲ್‌ಗಾಂವ್ ಹಾಗೂ ಬೆಳಗಾವಿ/ಬೆಂಗಳೂರು ಮಂಡಿಯಲ್ಲಿ ಸರಾಸರಿ ದರ ₹2,650/ಕ್ವಿಂಟಾಲ್ ಆಗಿದೆ.\n- **ಲೈವ್ ಬಿಡ್ಡಿಂಗ್:** ರಿಲಯನ್ಸ್ ಫ್ರೆಶ್ ಕಂಪನಿ ₹2,710/ಕ್ವಿಂಟಾಲ್ ಲೈವ್ ಬಿಡ್ ನೀಡಿದೆ.\n- **AI ಸಲಹೆ:** ಶೀತಲೀಕರಣ ಕೊರತೆ ತಪ್ಪಿಸಲು ₹2,700 ಮೇಲಿನ ಬಿಡ್ ತಕ್ಷಣ ಅಂತಿಮಗೊಳಿಸುವುದು ಸೂಕ್ತ.",
-          audioPrompt: "ಈರುಳ್ಳಿಯ ಸರಾಸರಿ ಮಾರುಕಟ್ಟೆ ದರ 2650 ರೂಪಾಯಿ. ರಿಲಯನ್ಸ್ ಫ್ರೆಶ್ 2710 ರೂಪಾಯಿ ಬಿಡ್ ನೀಡಿದೆ."
+          text: `🧅 **ನಾಸಿಕ್ ಕೆಂಪು ಈರುಳ್ಳಿ ಮಾರುಕಟ್ಟೆ ದರ (Onion Mandi Rates):**\n\n• **ಲಾಸಲ್‌ಗಾಂವ್ & ಬೆಂಗಳೂರು ಮಂಡಿ ದರ:** ₹2,650 / ಕ್ವಿಂಟಾಲ್\n• **ದರ ಶ್ರೇಣಿ:** ₹2,350 – ₹2,880 / ಕ್ವಿಂಟಾಲ್\n• **ಅಗ್ರಿಮಿತ್ರ ಲೈವ್ ಬಿಡ್ (ರಿಲಯನ್ಸ್ ಫ್ರೆಶ್):** **₹2,710** / ಕ್ವಿಂಟಾಲ್ (ಫಾರ್ಮ್-ಗೇಟ್ ಪಿಕಪ್)\n\n💡 **AI ಶಿಫಾರಸು:** ಶೇಖರಣಾ ತೂಕ ನಷ್ಟ ತಪ್ಪಿಸಲು ₹2,700 ಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಬಿಡ್ ಸ್ವೀಕರಿಸುವುದು ಸೂಕ್ತವಾಗಿದೆ.`,
+          audioPrompt: "ಈರುಳ್ಳಿಯ ಸರಾಸರಿ ಮಾರುಕಟ್ಟೆ ದರ 2650 ರೂಪಾಯಿ. ರಿಲಯನ್ಸ್ ಫ್ರೆಶ್ ಕಂಪನಿ 2710 ರೂಪಾಯಿ ಗರಿಷ್ಠ ಲೈವ್ ಬಿಡ್ ನೀಡಿದೆ."
         };
       }
       if (language === 'hi') {
         return {
-          text: "🧅 **प्याज बाजार विश्लेषण (Nashik Onion):**\nलासलगांव मंडी में लाल प्याज का औसत भाव ₹2,650/क्विंटल चल रहा है।\n- **लाइव बोली:** रिलायंस फ्रेश ने ₹2,710/क्विंटल की लाइव बोली लगाई है।",
-          audioPrompt: "नासिक प्याज का भाव ₹2,650 चल रहा है। रिलायंस फ्रेश की ₹2,710 की बोली सबसे अच्छी है।"
+          text: `🧅 **नासिक लाल प्याज आज का मंडी भाव (Onion Rate):**\n\n• **लासलगांव औसत मंडी भाव:** ₹2,650 / क्विंटल\n• **न्यूनतम - अधिकतम:** ₹2,350 – ₹2,880 / क्विंटल\n• **लाइव बोली (रिलायंस फ्रेश):** **₹2,710** / क्विंटल\n\n💡 **एआई सलाह:** स्टॉक खराब होने से पहले ₹2,700 की बोली स्वीकार करें।`,
+          audioPrompt: "प्याज का आज का औसत भाव 2650 रुपये प्रति क्विंटल है। रिलायंस फ्रेश ने 2710 रुपये की सबसे ऊंची बोली लगाई है।"
         };
       }
       return {
-        text: "🧅 **Onion Market Intelligence (Nashik Red):**\nAverage APMC Lasalgaon price is ₹2,650/Qtl.\n- **Live Bidding:** Reliance Fresh has placed a leading bid of ₹2,710/Qtl with farm-gate pickup.\n- **AI Recommendation:** Lock in bids above ₹2,700 now to avoid storage perishability risk.",
-        audioPrompt: "Nashik onion average price is 2650 Rupees. Top bid is 2710 Rupees per quintal."
+        text: `🧅 **Nashik Red Onion Today's Mandi & Live Bidding Rates:**\n\n• **APMC Lasalgaon Modal Rate:** ₹2,650 / Quintal\n• **Min - Max Range:** ₹2,350 – ₹2,880 / Quintal\n• **Top Live Bidding (Reliance Retail Fresh):** **₹2,710** / Quintal (includes direct farm gate collection)\n\n💡 **AI Recommendation:** Perishability index is rising. Locking in corporate bids above ₹2,700 guarantees instant payment with zero deduction.`,
+        audioPrompt: "Today's Onion average price is 2,650 Rupees per quintal. Reliance Fresh leads with a bid of 2,710 Rupees."
       };
     }
 
-    // Check for paddy / rice / ಭತ್ತ / ಅಕ್ಕಿ / धान
-    if (q.includes('paddy') || q.includes('rice') || q.includes('ಭತ್ತ') || q.includes('ಅಕ್ಕಿ') || q.includes('धान') || q.includes('వరి') || q.includes('அரிசி')) {
+    // 3. PADDY / RICE / ಭತ್ತ / धान
+    if (
+      q.includes('paddy') || 
+      q.includes('rice') || 
+      q.includes('ಭತ್ತ') || 
+      q.includes('ಅಕ್ಕಿ') || 
+      q.includes('धान') || 
+      q.includes('चावल') || 
+      q.includes('basmati') || 
+      q.includes('sona masoori')
+    ) {
       if (language === 'kn') {
         return {
-          text: "🌾 **ಬಾಸುಮತಿ ಭತ್ತ 1121 ವಿಶ್ಲೇಷಣೆ:**\nಪ್ರಸ್ತುತ ಮಂಡಿ ಬೆಲೆ ₹4,150 ಪ್ರತಿ ಕ್ವಿಂಟಾಲ್.\n- **ಲೈವ್ ಬಿಡ್:** KRBL ಲಿಮಿಟೆಡ್ (ಇಂಡಿಯಾ ಗೇಟ್ ರೈಸ್) ₹4,280/ಕ್ವಿಂಟಾಲ್ ಬಿಡ್ ನೀಡಿದೆ.\n- **AI ಮುನ್ಸೂಚನೆ:** ರಫ್ತು ಬೇಡಿಕೆ ಹೆಚ್ಚಾಗಿರುವುದರಿಂದ ಬೆಲೆಗಳು ಸ್ಥಿರವಾಗಿರುತ್ತವೆ.",
-          audioPrompt: "ಬಾಸುಮತಿ ಭತ್ತದ ಮಂಡಿ ದರ 4150 ರೂಪಾಯಿ. ಕೆಆರ್‌ಬಿಎಲ್ ಕಂಪನಿ 4280 ರೂಪಾಯಿ ಬಿಡ್ ನೀಡಿದೆ."
+          text: `🌾 **ಸೋನಾ ಮಸೂರಿ & ಬಾಸುಮತಿ ಭತ್ತದ ದರ (Paddy Rates):**\n\n• **ಸೋನಾ ಮಸೂರಿ (ಧಾರವಾಡ/ರಾಯಚೂರು):** ₹2,400 – ₹2,680 / ಕ್ವಿಂಟಾಲ್\n• **ಬಾಸುಮತಿ 1121 (ಕರ್ನಾಲ್ ಮಂಡಿ):** ₹4,150 – ₹4,280 / ಕ್ವಿಂಟಾಲ್\n• **ಕಾರ್ಗಿಲ್ ಇಂಡಿಯಾ ಲೈವ್ ಬಿಡ್:** **₹2,680** / ಕ್ವಿಂಟಾಲ್ (ಸೋನಾ ಮಸೂರಿ)\n• **KRBL (ಇಂಡಿಯಾ ಗೇಟ್) ಲೈವ್ ಬಿಡ್:** **₹4,280** / ಕ್ವಿಂಟಾಲ್ (ಬಾಸುಮತಿ)\n\n💡 **AI ಶಿಫಾರಸು:** ಅಕ್ಕಿ ಗಿರಣಿಗಳಿಂದ ಉತ್ತಮ ಬೇಡಿಕೆ ಇದೆ. ಲೈವ್ ಆರ್ಡರ್ ಬುಕ್‌ನಲ್ಲಿ ತಕ್ಷಣ ಮಾರಾಟ ಮಾಡಬಹುದು.`,
+          audioPrompt: "ಸೋನಾ ಮಸೂರಿ ಭತ್ತಕ್ಕೆ 2680 ರೂಪಾಯಿ ಮತ್ತು ಬಾಸುಮತಿ ಭತ್ತಕ್ಕೆ 4280 ರೂಪಾಯಿ ಗರಿಷ್ಠ ಬಿಡ್ ದರ ಸಿಗುತ್ತಿದೆ."
         };
       }
       return {
-        text: "🌾 **Basmati Paddy 1121 Intelligence:**\nStandard APMC rate is ₹4,150/Qtl.\n- **Live Bidding:** KRBL Ltd (India Gate Rice) is currently leading with ₹4,280/Qtl.\n- **AI Forecast:** Gulf export demand is strong. This bid provides a 3.1% premium with zero intermediary cuts.",
-        audioPrompt: "Basmati Paddy mandi benchmark is 4150 Rupees. KRBL leads with 4280 Rupees."
+        text: `🌾 **Paddy (Sona Masoori & Basmati 1121) Today's Rates:**\n\n• **Sona Masoori (Karnataka Mandis):** ₹2,400 – ₹2,650 / Quintal\n• **Basmati 1121 (Karnal / Punjab):** ₹4,150 – ₹4,450 / Quintal\n• **Top Live Bid (Cargill India):** **₹2,680** / Quintal (Sona Masoori Grade-A)\n• **Top Live Bid (KRBL India Gate):** **₹4,280** / Quintal (Basmati 1121)\n\n💡 **AI Recommendation:** Millers are actively sourcing Grade-A lots. Direct trade bypasses mandi agent cess of 2.5%.`,
+        audioPrompt: "Today's Paddy rate is 2,680 Rupees for Sona Masoori and 4,280 Rupees for Basmati 1121."
       };
     }
 
-    // Check for bidding / ಬಿಡ್ಡಿಂಗ್ / ಲೈವ್ ಬಿಡ್ / how to bid
-    if (q.includes('bid') || q.includes('ಬಿಡ್ಡಿಂಗ್') || q.includes('ಹರಾಜು') || q.includes('बोली') || q.includes('लिलाव') || q.includes('how to')) {
+    // 4. TOMATO / ಟೊಮೆಟೊ / टमाटर
+    if (q.includes('tomato') || q.includes('ಟೊಮೆಟೊ') || q.includes('टमाटर') || q.includes('tamatar')) {
+      return {
+        text: `🍅 **Table Hybrid Tomato Today's Rates:**\n\n• **Kolar & Nashik APMC Modal Rate:** ₹1,820 / Quintal (₹18.20/kg)\n• **Min - Max Range:** ₹1,400 – ₹2,100 / Quintal\n• **BigBasket Institutional Live Bid:** **₹1,950** / Quintal\n\n💡 **AI Recommendation:** Fresh arrivals from southern belts are steady. Sell Grade-A lots within 48 hours for top realization.`,
+        audioPrompt: "Tomato average mandi price is 1,820 Rupees per quintal. BigBasket is bidding 1,950 Rupees."
+      };
+    }
+
+    // 5. COTTON / ಹತ್ತಿ / कपास
+    if (q.includes('cotton') || q.includes('ಹತ್ತಿ') || q.includes('कपास') || q.includes('kapas')) {
+      return {
+        text: `☁️ **Raw Cotton (Shankar-6) Today's Mandi & Bidding:**\n\n• **Rajkot & Warangal APMC Rate:** ₹7,250 / Quintal\n• **Min - Max Range:** ₹6,950 – ₹7,550 / Quintal\n• **Vardhman Textiles Live Bid:** **₹7,380** / Quintal (+3.1% gain)\n\n💡 **AI Recommendation:** Export ginning demand is robust. Accept bids above ₹7,350 for maximum profitability.`,
+        audioPrompt: "Cotton Shankar-6 modal price is 7,250 Rupees per quintal. Top live bid is 7,380 Rupees."
+      };
+    }
+
+    // 6. GENERAL MANDI / RATE / TODAY / PRICE QUERY (e.g. "today mandi rate", "mandi rate", "today price", "rate today")
+    if (
+      q.includes('mandi') || 
+      q.includes('rate') || 
+      q.includes('price') || 
+      q.includes('bhav') || 
+      q.includes('ದರ') || 
+      q.includes('ಬೆಲೆ') || 
+      q.includes('भाव') || 
+      q.includes('today') ||
+      q.includes('market')
+    ) {
       if (language === 'kn') {
         return {
-          text: "📈 **ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಪ್ರಕ್ರಿಯೆ (Stock-Market Live Bidding):**\n1. **ಬೆಳೆ ನೋಂದಣಿ:** ರೈತರು ತಮ್ಮ ಬೆಳೆ, ಪ್ರಮಾಣ (ಕ್ವಿಂಟಾಲ್) ಮತ್ತು ಕನಿಷ್ಠ ದರವನ್ನು ನಮೂದಿಸುತ್ತಾರೆ.\n2. **ಖರೀದಿದಾರರ ಪೈಪೋಟಿ:** ಸಂಸ್ಥೆಗಳು ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಸ್ಪರ್ಧಿಸಿ ಹೆಚ್ಚಿನ ಬೆಲೆ ಬಿಡ್ ಮಾಡುತ್ತವೆ.\n3. **ಒಪ್ಪಿಗೆ:** ರೈತರು ಉತ್ತಮ ಬಿಡ್ ಅನ್ನು 'Accept Bid' ಕ್ಲಿಕ್ ಮಾಡಿ ತಕ್ಷಣ ಖಚಿತಪಡಿಸಬಹುದು.\n4. **ಪಾರದರ್ಶಕ ಪಾವತಿ:** ಖರೀದಿದಾರರ ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್‌ನಿಂದ ನೇರ ಪಾವತಿ ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ ಮತ್ತು ರೈತರಿಗೆ ಲಾಯಲ್ಟಿ ಪಾಯಿಂಟ್ಸ್ ಸಿಗುತ್ತವೆ!",
-          audioPrompt: "ಬೆಳೆಯನ್ನು ಲಿಸ್ಟ್ ಮಾಡಿ, ಖರೀದಿದಾರರು ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಸ್ಪರ್ಧಿಸುತ್ತಾರೆ, ನೀವು ಇಷ್ಟವಾದ ಬಿಡ್ ಸ್ವೀಕರಿಸಬಹುದು."
+          text: `📊 **ಇಂದಿನ ಎಲ್ಲಾ ಪ್ರಮುಖ ಬೆಳೆಗಳ ಮಂಡಿ ದರ & ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ (Today's Live Mandi Board):**\n\n| ಬೆಳೆ (Crop) | APMC ಮಂಡಿ ದರ | ಲೈವ್ ಬಿಡ್ (AgriMitra) | ಗರಿಷ್ಠ ಖರೀದಿದಾರ |\n| :--- | :--- | :--- | :--- |\n| 🌾 **ಶರಬತಿ ಗೋಧಿ (Wheat)** | ₹2,450 / Qtl | **₹2,620** / Qtl | ITC e-Choupal |\n| 🌾 **ಬಾಸುಮತಿ ಭತ್ತ (Paddy)** | ₹4,150 / Qtl | **₹4,280** / Qtl | KRBL India Gate |\n| 🧅 **ನಾಸಿಕ್ ಈರುಳ್ಳಿ (Onion)** | ₹2,650 / Qtl | **₹2,710** / Qtl | Reliance Fresh |\n| 🍅 **ಟೊಮೆಟೊ (Tomato)** | ₹1,820 / Qtl | **₹1,950** / Qtl | BigBasket |\n| ☁️ **ಹತ್ತಿ (Cotton)** | ₹7,250 / Qtl | **₹7,380** / Qtl | Vardhman Mills |\n| 🫘 **ಸೋಯಾಬೀನ್ (Soybean)** | ₹4,620 / Qtl | **₹4,740** / Qtl | Adani Wilmar |\n\n💡 **AI ಸಲಹೆ:** ಯಾವುದೇ ಮಧ್ಯವರ್ತಿ ಶುಲ್ಕವಿಲ್ಲದೆ (0% Commission) ಕಂಪನಿಗಳಿಗೆ ನೇರವಾಗಿ ಮಾರಾಟ ಮಾಡಲು ಈಗಲೇ ಹೊಸ ಬೆಳೆ ನಮೂದಿಸಿ!`,
+          audioPrompt: "ಇಂದಿನ ಪ್ರಮುಖ ಮಂಡಿ ದರಗಳು: ಗೋಧಿ 2450 ರೂಪಾಯಿ, ಭತ್ತ 4150 ರೂಪಾಯಿ, ಈರುಳ್ಳಿ 2650 ರೂಪಾಯಿ, ಹತ್ತಿ 7250 ರೂಪಾಯಿ."
+        };
+      }
+      if (language === 'hi') {
+        return {
+          text: `📊 **आज के सभी प्रमुख फसलों के मंडी भाव एवं लाइव बोली (Today's Mandi Board):**\n\n| फसल (Crop) | औसत मंडी भाव | लाइव बोली (AgriMitra) | प्रमुख खरीदार |\n| :--- | :--- | :--- | :--- |\n| 🌾 **शरबती गेहूं (Wheat)** | ₹2,450 / Qtl | **₹2,620** / Qtl | ITC Choupal |\n| 🌾 **बासमती धान (Paddy)** | ₹4,150 / Qtl | **₹4,280** / Qtl | KRBL Rice |\n| 🧅 **नासिक प्याज (Onion)** | ₹2,650 / Qtl | **₹2,710** / Qtl | Reliance Fresh |\n| 🍅 **टमाटर (Tomato)** | ₹1,820 / Qtl | **₹1,950** / Qtl | BigBasket |\n| ☁️ **कपास (Cotton)** | ₹7,250 / Qtl | **₹7,380** / Qtl | Vardhman |\n| 🫘 **सोयाबीन (Soybean)** | ₹4,620 / Qtl | **₹4,740** / Qtl | Adani Wilmar |\n\n💡 **एआई सलाह:** मंडी से 5% से 10% अधिक मूल्य पाने के लिए आज ही अपनी फसल लिस्ट करें!`,
+          audioPrompt: "आज के प्रमुख मंडी भाव: गेहूं 2450 रुपये, धान 4150 रुपये, प्याज 2650 रुपये, कपास 7250 रुपये प्रति क्विंटल हैं।"
         };
       }
       return {
-        text: "📈 **Stock Market Bidding Walkthrough:**\n1. Farmers list produce with reserve price.\n2. Verified institutional buyers compete on the live order book by placing incrementing bids.\n3. The farmer reviews offers and clicks 'Accept & Finalize Deal' with 0% intermediary fee.\n4. Payment is released from the buyer's prepaid wallet, generating an instant digital tax invoice.",
-        audioPrompt: "List your crop with a reserve price, watch buyers compete with higher bids, and accept the top offer."
+        text: `📊 **Today's Live APMC Mandi Benchmark Prices Across India:**\n\n| Agricultural Commodity | Standard APMC Mandi | AgriMitra Live Bid | Top Corporate Buyer |\n| :--- | :--- | :--- | :--- |\n| 🌾 **Sharbati Wheat** | ₹2,450 / Qtl | **₹2,620** / Qtl | ITC Choupal Sagar |\n| 🌾 **Basmati Paddy 1121** | ₹4,150 / Qtl | **₹4,280** / Qtl | KRBL Ltd (India Gate) |\n| 🧅 **Nashik Red Onion** | ₹2,650 / Qtl | **₹2,710** / Qtl | Reliance Retail Fresh |\n| 🍅 **Table Tomato** | ₹1,820 / Qtl | **₹1,950** / Qtl | BigBasket Procurements |\n| ☁️ **Raw Cotton Shankar-6** | ₹7,250 / Qtl | **₹7,380** / Qtl | Vardhman Textiles |\n| 🫘 **Yellow Soybean** | ₹4,620 / Qtl | **₹4,740** / Qtl | Adani Wilmar Foods |\n\n💡 **AI Market Insight:** Every live corporate bid on AgriMitra AI is running **+4.8% to +8.5% above local APMC mandis** with **0% middleman commission** and guaranteed prepaid wallet settlement.`,
+        audioPrompt: "Today's live mandi benchmarks: Wheat is 2,450 Rupees, Basmati Paddy is 4,150 Rupees, Onion is 2,650 Rupees, and Cotton is 7,250 Rupees."
       };
     }
 
-    // Check for wallet / ವಾಲೆಟ್ / prepaid
-    if (q.includes('wallet') || q.includes('ವಾಲೆಟ್') || q.includes('ಹಣ') || q.includes('payment') || q.includes('वॉलेट')) {
+    // 7. HOW BIDDING WORKS / HOW TO SELL / COMMISSION
+    if (
+      q.includes('bid') || 
+      q.includes('auction') || 
+      q.includes('sell') || 
+      q.includes('list') || 
+      q.includes('ಹರಾಜು') || 
+      q.includes('ಮಾರಾಟ') || 
+      q.includes('बोली') || 
+      q.includes('बेचना')
+    ) {
       if (language === 'kn') {
         return {
-          text: "💳 **ಖರೀದಿದಾರರ ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್:**\n- ಖರೀದಿದಾರರು UPI ಅಥವಾ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಮೂಲಕ ತಮ್ಮ ವಾಲೆಟ್‌ಗೆ ಮುಂಗಡ ಹಣ ಜಮೆ ಮಾಡುತ್ತಾರೆ.\n- ರೈತರಿಗೆ ಈ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ 100% ಉಚಿತವಾಗಿದೆ (ಶೂನ್ಯ ನೋಂದಣಿ ಶುಲ್ಕ).\n- ರೈತರು ಬಿಡ್ ಸ್ವೀಕರಿಸಿದಾಗ ಮಾತ್ರ ವಾಲೆಟ್‌ನಿಂದ ಹಣ ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ರೈತರಿಗೆ ಯಾವುದೇ ಆರ್ಥಿಕ ಅಪಾಯವಿಲ್ಲ.",
-          audioPrompt: "ಖರೀದಿದಾರರು ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್‌ನಲ್ಲಿ ಹಣ ಇಡುತ್ತಾರೆ. ರೈತರಿಗೆ ಇದು ಸಂಪೂರ್ಣ ಉಚಿತವಾಗಿದೆ."
+          text: `📈 **ಅಗ್ರಿಮಿತ್ರ ಲೈವ್ ಬಿಡ್ಡಿಂಗ್‌ನಲ್ಲಿ ಬೆಳೆ ಮಾರಾಟ ಮಾಡುವುದು ಹೇಗೆ?**\n\n1. **ಬೆಳೆ ವಿವರ ನಮೂದಿಸಿ (List Produce):** 'ಹೊಸ ಬೆಳೆ ನೋಂದಣಿ' ಕ್ಲಿಕ್ ಮಾಡಿ, ನಿಮ್ಮ ಬೆಳೆ, ತಳಿ, ಪ್ರಮಾಣ (ಕ್ವಿಂಟಾಲ್) ಮತ್ತು ಕನಿಷ್ಠ ನಿರೀಕ್ಷಿತ ದರವನ್ನು ಹಾಕಿ.\n2. **ಕಾರ್ಪೊರೇಟ್ ಬಿಡ್ಡಿಂಗ್ ಸ್ಪರ್ಧೆ:** ITC, ಅದಾನಿ, ರಿಲಯನ್ಸ್ ಮತ್ತು ಕಾರ್ಗಿಲ್ ಕಂಪನಿಗಳು ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಒಬ್ಬರಿಗಿಂತ ಒಬ್ಬರು ಹೆಚ್ಚಿನ ದರವನ್ನು ಬಿಡ್ ಮಾಡುತ್ತಾರೆ.\n3. **ಹೋಲಿಕೆ & ಒಪ್ಪಿಗೆ (Accept Bid):** ರೈತರು ತಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ನೇರ ಬಿಡ್‌ಗಳನ್ನು ನೋಡಿ ಉತ್ತಮ ಬಿಡ್ ಅನ್ನು ಒಂದೇ ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಸ್ವೀಕರಿಸಬಹುದು.\n4. **ಶೂನ್ಯ ಕಮಿಷನ್ & ಗ್ಯಾರಂಟಿ ಪಾವತಿ:** ಯಾವುದೇ ದಲಾಲಿ ಶುಲ್ಕವಿಲ್ಲ. ಖರೀದಿದಾರರ ಪ್ರಿಪೇಯ್ಡ್ ಖಾತೆಯಿಂದ ಪೂರ್ಣ ಹಣ ಜಮೆಯಾಗುತ್ತದೆ + ನಿಮಗೆ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್ಸ್ ಸಿಗುತ್ತವೆ!`,
+          audioPrompt: "ಬೆಳೆಯನ್ನು ಲಿಸ್ಟ್ ಮಾಡಿ, ಕಂಪನಿಗಳು ಷೇರು ಮಾರುಕಟ್ಟೆಯಂತೆ ಹೆಚ್ಚಿನ ದರ ಬಿಡ್ ಮಾಡುತ್ತವೆ, ನೀವು ಇಷ್ಟವಾದ ಬಿಡ್ ಸ್ವೀಕರಿಸಿ ನೇರ ಹಣ ಪಡೆಯಬಹುದು."
         };
       }
       return {
-        text: "💳 **Prepaid Buyer Wallet:**\n- Buyers load funds securely into their digital prepaid wallet via UPI, NetBanking, or Cards.\n- Farmers register and use the platform 100% free with no hidden charges.\n- Funds are held in escrow and settled immediately upon bid acceptance.",
-        audioPrompt: "Buyers maintain a prepaid balance for instant verified transactions with zero risk for farmers."
+        text: `📈 **How Stock Market-Style Bidding Works on AgriMitra AI:**\n\n1. **List Your Produce:** Click **'List New Crop Produce'**, enter crop name, quantity (in Quintals), quality grade (Grade A/B), and your minimum reserve price.\n2. **Real-time Order Book Competition:** Verified institutional buyers (ITC, Cargill, Adani, Reliance) place competing bids on the order book price ladder.\n3. **Farmer Control:** You review real-time buyer names, ratings, and rates. When satisfied, click **'Accept & Finalize Deal'**.\n4. **Instant Settlement:** Deal is locked, funds are secured from buyer's prepaid wallet, and you earn reward credits redeemable for tractor and fertilizer discounts!`,
+        audioPrompt: "Farmers list crops with a minimum price, institutional buyers compete with higher bids, and you accept the best offer."
       };
     }
 
-    // Check for rewards / points / ರಿವಾರ್ಡ್ / ಪಾಯಿಂಟ್ಸ್
-    if (q.includes('reward') || q.includes('point') || q.includes('ರಿವಾರ್ಡ್') || q.includes('ಪಾಯಿಂಟ್') || q.includes('ರಾಯಿತಿ') || q.includes('points')) {
+    // 8. BUYER PREPAID WALLET & PAYMENT SECURITY
+    if (
+      q.includes('wallet') || 
+      q.includes('pay') || 
+      q.includes('money') || 
+      q.includes('advance') || 
+      q.includes('ವಾಲೆಟ್') || 
+      q.includes('ಹಣ') || 
+      q.includes('वॉलेट')
+    ) {
       if (language === 'kn') {
         return {
-          text: "🎁 **ರೈತ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳು:**\n- ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿದರೆ: 100 ಪಾಯಿಂಟ್ಸ್\n- ಹೊಸ ಬೆಳೆ ನಮೂದಿಸಿದರೆ: 50 ಪಾಯಿಂಟ್ಸ್\n- ವ್ಯಾಪಾರ ಯಶಸ್ವಿಯಾದರೆ: 200+ ಪಾಯಿಂಟ್ಸ್\n- **ಬಳಕೆ:** 'ಕೃಷಿ ಉಪಕರಣ ಅಂಗಡಿ'ಯಲ್ಲಿ ಮಹೀಂದ್ರಾ ಟ್ರ್ಯಾಕ್ಟರ್, ಇಫ್ಕೋ ನ್ಯಾನೋ ಯೂರಿಯಾ, ಹನಿ ನೀರಾವರಿ ಹಾಗೂ ಸೌರ ಪಂಪ್‌ಗಳ ಮೇಲೆ ₹1,000 ದಿಂದ ₹30,000 ವರೆಗೆ ರಿಯಾಯಿತಿ ಪಡೆಯಿರಿ!",
-          audioPrompt: "ಪ್ರತಿ ವ್ಯವಹಾರಕ್ಕೂ ನಿಮಗೆ ಲಾಯಲ್ಟಿ ಪಾಯಿಂಟ್‌ಗಳು ಸಿಗುತ್ತವೆ. ಇವುಗಳನ್ನು ಕೃಷಿ ಯಂತ್ರೋಪಕರಣಗಳ ರಿಯಾಯಿತಿಗೆ ಬಳಸಬಹುದು."
+          text: `💳 **ಖರೀದಿದಾರರ ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್ & ರೈತರ ಹಣಕಾಸು ಸುರಕ್ಷತೆ:**\n\n• **ಖರೀದಿದಾರರ ಠೇವಣಿ:** ಖರೀದಿದಾರರು ಬಿಡ್ ಸಲ್ಲಿಸುವ ಮುನ್ನವೇ UPI ಅಥವಾ ನೆಟ್‌ಬ್ಯಾಂಕಿಂಗ್ ಮೂಲಕ ತಮ್ಮ ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್‌ನಲ್ಲಿ ಮುಂಗಡ ಹಣ ಜಮೆ ಮಾಡಿರಬೇಕು.\n• **ರೈತರಿಗೆ 100% ಉಚಿತ:** ರೈತರಿಗೆ ಯಾವುದೇ ನೋಂದಣಿ ಶುಲ್ಕ ಅಥವಾ ಕಮಿಷನ್ ಇಲ್ಲ.\n• **ತ್ವರಿತ ಪಾವತಿ:** ರೈತರು ಬಿಡ್ ಒಪ್ಪಿಕೊಂಡ ಕ್ಷಣದಲ್ಲೇ ವಾಲೆಟ್‌ನಿಂದ ಹಣ ವರ್ಗಾವಣೆಯಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ಹಣ ಸಿಗದಿರುವ ಯಾವುದೇ ಅಪಾಯವಿಲ್ಲ!`,
+          audioPrompt: "ಖರೀದಿದಾರರು ಪ್ರಿಪೇಯ್ಡ್ ವಾಲೆಟ್ ಮೂಲಕ ಮುಂಗಡ ಹಣ ಇಟ್ಟಿರುತ್ತಾರೆ. ರೈತರಿಗೆ ವ್ಯವಹಾರ ನೂರಕ್ಕೆ ನೂರು ಸುರಕ್ಷಿತವಾಗಿದೆ."
         };
       }
       return {
-        text: "🎁 **Farmer Rewards & Loyalty Credits:**\n- Earn 100 pts on profile completion, 50 pts on listing, and 200+ pts on every finalized trade.\n- **Redeem in Agri Store:** Apply points for discounts on Mahindra Tractors, Jain Drip Irrigation, IFFCO Nano Urea, and AgriBot Spraying Drones!",
-        audioPrompt: "Earn points for transactions and redeem them for major discounts on farm equipment and seeds."
+        text: `💳 **Prepaid Buyer Wallet & Escrow Payment Protection:**\n\n• **Pre-funded Liquidity:** Institutional buyers must maintain sufficient prepaid wallet balance before placing valid bids on your produce.\n• **Zero Risk for Farmers:** You are never exposed to bad debts or delayed payments. As soon as you click 'Accept Bid', the purchase amount is locked and settled.\n• **100% Free Farmer Access:** Farmers never pay any transaction or subscription fees on AgriMitra AI.`,
+        audioPrompt: "Buyers maintain verified prepaid wallet funds ensuring instant, guaranteed payment upon bid acceptance."
       };
     }
 
-    // Default conversational responses
+    // 9. REWARD POINTS & EQUIPMENT STORE
+    if (
+      q.includes('reward') || 
+      q.includes('point') || 
+      q.includes('tractor') || 
+      q.includes('discount') || 
+      q.includes('fertilizer') || 
+      q.includes('drip') || 
+      q.includes('pump') || 
+      q.includes('drone') || 
+      q.includes('ರಿವಾರ್ಡ್') || 
+      q.includes('ಪಾಯಿಂಟ್') || 
+      q.includes('ಟ್ರ್ಯಾಕ್ಟರ್')
+    ) {
+      if (language === 'kn') {
+        return {
+          text: `🎁 **ರೈತ ಲಾಯಲ್ಟಿ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್ಸ್ & ಕೃಷಿ ಉಪಕರಣ ರಿಯಾಯಿತಿ:**\n\n• **ಪಾಯಿಂಟ್ ಗಳಿಸುವುದು ಹೇಗೆ?**\n  - ಪ್ರೊಫೈಲ್ ಪೂರ್ಣಗೊಳಿಸಿದರೆ: **100 ಪಾಯಿಂಟ್ಸ್**\n  - ಹೊಸ ಬೆಳೆ ನಮೂದಿಸಿದರೆ: **50 ಪಾಯಿಂಟ್ಸ್**\n  - ವ್ಯಾಪಾರ ಯಶಸ್ವಿಯಾದರೆ: ಪ್ರತಿ ₹1,000 ಕ್ಕೆ **1 ಪಾಯಿಂಟ್**\n\n• **ಪಾಯಿಂಟ್ ರಿಡೀಮ್ ಮಾಡಬಹುದಾದ ಉಪಕರಣಗಳು:**\n  - 🚜 **ಮಹೀಂದ್ರಾ OJA 4WD ಸ್ಮಾರ್ಟ್ ಟ್ರ್ಯಾಕ್ಟರ್:** ₹15,000 ವರೆಗೆ ಹೆಚ್ಚುವರಿ ರಿಯಾಯಿತಿ\n  - 💧 **ಜೈನ್ ಡ್ರಿಪ್ ಇರಿಗೇಷನ್ ಕಿಟ್ (1 ಎಕರೆ):** ₹8,000 ರಿಯಾಯಿತಿ\n  - 🧪 **ಇಫ್ಕೋ ನ್ಯಾನೋ ಯೂರಿಯಾ & ಡಿಎಪಿ ಕಾಂಬೊ:** ₹3,000 ರಿಯಾಯಿತಿ\n  - ☀️ **ಕಿರ್ಲೋಸ್ಕರ್ 5HP ಸೌರ ಪಂಪ್ & ಅಗ್ರಿಬೋಟ್ ಡ್ರೋನ್:** ವಿಶೇಷ ಆಫರ್!`,
+          audioPrompt: "ನೀವು ಗಳಿಸಿದ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳನ್ನು ಮಹೀಂದ್ರಾ ಟ್ರ್ಯಾಕ್ಟರ್, ಡ್ರಿಪ್ ಕಿಟ್ ಮತ್ತು ರಸಗೊಬ್ಬರಗಳ ರಿಯಾಯಿತಿಗೆ ಬಳಸಬಹುದು."
+        };
+      }
+      return {
+        text: `🎁 **Farmer Reward Credits & Equipment Store Discounts:**\n\n• **How Farmers Earn Points:**\n  - Profile Registration: **+100 Points**\n  - Listing New Crop Lots: **+50 Points**\n  - Successful Trade Completion: **+1 Point per ₹1,000 transacted**\n\n• **Redemption Opportunities in the Agri Store:**\n  - 🚜 **Mahindra OJA Smart 4WD Tractor:** Up to ₹15,000 instant point discount!\n  - 💧 **Jain Precision Drip Kit (1 Acre):** Up to ₹8,000 savings\n  - 🧪 **IFFCO Nano Urea & DAP Packs:** Up to ₹3,000 instant deduction\n  - ☀️ **Kirloskar Solar Pump & AgriBot Kisan Spray Drone:** Exclusive company subsidies!`,
+        audioPrompt: "Earn loyalty points on every crop trade and redeem them for massive discounts on tractors, drip irrigation, and fertilizers."
+      };
+    }
+
+    // 10. TOMORROW / FORECAST / PRICE PREDICTION
+    if (
+      q.includes('tomorrow') || 
+      q.includes('forecast') || 
+      q.includes('predict') || 
+      q.includes('trend') || 
+      q.includes('hold') || 
+      q.includes('ಭವಿಷ್ಯ') || 
+      q.includes('ಮುನ್ಸೂಚನೆ')
+    ) {
+      return {
+        text: `📈 **AgriMitra 7-Day AI Price Prediction & Trend Forecast:**\n\n• **Wheat (Sharbati):** 🔼 Projected to rise **+4.2%** over next 7 days. AI Recommendation: **HOLD / WAIT** for peak export bids.\n• **Basmati Paddy:** 🔼 Steady upward momentum (+3.1%) driven by Gulf export tenders.\n• **Nashik Onion:** ⏸️ High volatility expected. Recommendation: **SELL AT PEAK BIDS** (above ₹2,700).\n• **Tomato:** 🔽 Downward trend anticipated due to incoming fresh harvest arrivals from South India.`,
+        audioPrompt: "AI predicts Wheat will rise 4.2% over the next week. We recommend holding for peak bids."
+      };
+    }
+
+    // 11. GENERAL CONVERSATIONAL / SMART GREETING / ASSISTANCE
     if (language === 'kn') {
       return {
-        text: `🤖 **ಅಗ್ರಿಮಿತ್ರ AI ಸಹಾಯಕ:**\nನಿಮ್ಮ ಪ್ರಶ್ನೆ: *"${query}"*.\n\n- ನೀವು ಯಾವುದೇ ಬೆಳೆಯ (ಗೋಧಿ, ಭತ್ತ, ಈರುಳ್ಳಿ, ಟೊಮೆಟೊ, ಹತ್ತಿ) ಇಂದಿನ ಮಂಡಿ ದರ ಕೇಳಬಹುದು.\n- ಲೈವ್ ಹರಾಜು ಪ್ರಕ್ರಿಯೆ ಮತ್ತು ಉತ್ತಮ ಬಿಡ್ ಬಗ್ಗೆ ತಿಳಿಯಬಹುದು.\n- ಕೃಷಿ ಉಪಕರಣಗಳ ಮೇಲೆ ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್ ರಿಯಾಯಿತಿ ಪಡೆಯುವ ವಿಧಾನ ಕೇಳಬಹುದು.\n\n*ಮೈಕ್ ಒತ್ತಿ ಕನ್ನಡದಲ್ಲಿ ನೇರವಾಗಿ ಮಾತನಾಡಿ!*`,
-        audioPrompt: "ನಮಸ್ಕಾರ ರೈತ ಮಿತ್ರರೇ! ನೀವು ಯಾವುದೇ ಬೆಳೆಯ ತಾಜಾ ಮಾರುಕಟ್ಟೆ ದರ ಅಥವಾ ಬಿಡ್ಡಿಂಗ್ ವಿವರಗಳನ್ನು ನನ್ನನ್ನು ಕೇಳಬಹುದು."
+        text: `🤖 **ಅಗ್ರಿಮಿತ್ರ AI ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಹಾಯಕ:**\n\nನಮಸ್ಕಾರ ರೈತ ಮಿತ್ರರೇ! ನಾನು ನಿಮಗೆ ಈ ಕೆಳಗಿನ ಎಲ್ಲಾ ವಿಷಯಗಳಲ್ಲಿ ನೆರವಾಗಬಲ್ಲೆ:\n\n1. 🌾 **ಇಂದಿನ ತಾಜಾ ಮಂಡಿ ದರಗಳು:** "ಗೋಧಿಯ ಇಂದಿನ ದರ ಎಷ್ಟು?", "ಈರುಳ್ಳಿಯ ದರ ತಿಳಿಸಿ"\n2. 📈 **ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಮಾಹಿತಿ:** "ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?", "ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?"\n3. 🎁 **ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್ಸ್:** "ಟ್ರ್ಯಾಕ್ಟರ್ ರಿಯಾಯಿತಿ ಹೇಗೆ ಪಡೆಯುವುದು?"\n4. 📊 **ಬೆಲೆ ಮುನ್ಸೂಚನೆ:** "ನಾಳೆ ಗೋಧಿಯ ಬೆಲೆ ಏರಿಕೆಯಾಗುವುದೇ?"\n\n*ಮೈಕ್ ಬಟನ್ ಒತ್ತಿ ನಿಮ್ಮ ಮಾತೃಭಾಷೆಯಲ್ಲಿ ಮುಕ್ತವಾಗಿ ಪ್ರಶ್ನೆ ಕೇಳಿ!*`,
+        audioPrompt: "ನಮಸ್ಕಾರ! ನೀವು ಯಾವುದೇ ಬೆಳೆಯ ಮಾರುಕಟ್ಟೆ ದರ, ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಅಥವಾ ಉಪಕರಣಗಳ ರಿಯಾಯಿತಿ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಬಹುದು."
       };
     }
 
     if (language === 'hi') {
       return {
-        text: `🤖 **एग्रीमित्र एआई सहायक:**\nमैंने आपका प्रश्न समझा: *"${query}"*.\n\n- आप मुझसे किसी भी फसल (गेहूं, बासमती धान, टमाटर, प्याज, कपास) के आज के मंडी भाव पूछ सकते हैं।\n- अपनी फसल पर आई सर्वश्रेष्ठ लाइव बोली के बारे में जान सकते हैं।\n- कृषि स्टोर में रिवॉर्ड अंक रिडीम करने का तरीका पूछ सकते हैं!`,
-        audioPrompt: "नमस्ते किसान भाई! आप मुझसे किसी भी फसल का ताजा मंडी भाव या लाइव बोली की जानकारी पूछ सकते हैं।"
+        text: `🤖 **एग्रीमित्र एआई कृषि सहायक:**\n\nनमस्ते किसान भाई! मैं आपकी फसल का सही मूल्य दिलाने में पूरी सहायता कर सकता हूँ:\n\n1. 🌾 **आज के ताजा मंडी भाव:** "गेहूं का आज का भाव?", "प्याज का रेट क्या है?"\n2. 📈 **लाइव बोली व बिक्री:** "फसल कैसे बेचें?", "सर्वश्रेष्ठ लाइव बोली कौन सी है?"\n3. 🎁 **रिवॉर्ड पॉइंट्स:** "ट्रैक्टर और खाद पर छूट कैसे पाएं?"\n4. 📊 **मूल्य पूर्वानुमान:** "क्या आने वाले दिनों में भाव बढ़ेगा?"\n\n*माइक बटन दबाकर अपनी पसंदीदा भाषा में बोलें!*`,
+        audioPrompt: "नमस्ते किसान भाई! आप मुझसे किसी भी फसल का ताजा मंडी भाव, लाइव बोली या कृषि सलाह पूछ सकते हैं।"
       };
     }
 
     return {
-      text: `🤖 **AgriMitra AI Assistant:**\nI analyzed your query: *"${query}"*.\n\n- You can ask for real-time Mandi benchmark prices for any crop (Wheat, Paddy, Tomato, Onion, Cotton, Sugarcane).\n- Inquire about live stock-market bidding strategies and best active offers.\n- Learn how to redeem your loyalty reward points for farm machinery discounts.\n\n*Press the microphone icon or type anytime!*`,
-      audioPrompt: "Hello! You can ask me about live crop prices, bidding status, or redeeming reward points."
+      text: `🤖 **AgriMitra AI Agricultural Advisor:**\n\nHello! I am your real-time mandi intelligence advisor. How can I assist your farming business today?\n\n1. 🌾 **Today's Mandi Rates:** Ask *"Today Wheat rate"*, *"Today Mandi rate"*, or *"Onion price"*\n2. 📈 **Live Bidding & Selling:** Ask *"How does live stock bidding work?"* or *"Who is the highest bidder?"*\n3. 🎁 **Loyalty Rewards:** Ask *"How to redeem points for tractor discount?"*\n4. 📊 **Price Trajectory:** Ask *"What is the 7-day price forecast for Wheat?"*\n\n*Press the microphone button or click any of the quick prompts above to hear spoken answers!*`,
+      audioPrompt: "Hello! You can ask me about today's live mandi prices, stock bidding procedures, or redeeming reward points."
     };
   }
 }

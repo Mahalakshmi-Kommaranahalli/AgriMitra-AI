@@ -373,7 +373,13 @@ export const AIAssistantWidget = () => {
                   type="text"
                   value={inputQuery}
                   onChange={(e) => setInputQuery(e.target.value)}
-                  placeholder={`Ask in ${langObj.native} or English...`}
+                  placeholder={
+                    currentLanguage === 'kn'
+                      ? 'ಕನ್ನಡ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ...'
+                      : currentLanguage === 'hi'
+                      ? 'फसल भाव, बोली या कृषि सलाह के बारे में पूछें...'
+                      : 'Ask anything about crop prices, live bids, or selling advice...'
+                  }
                   className="flex-1 px-3.5 py-2.5 text-xs rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 font-medium"
                 />
 

@@ -68,7 +68,7 @@ export const KisanVoiceGuideBar = ({
 
     aiVoiceService.speakText(audioText, langObj.speechCode, () => {
       setIsSpeaking(false);
-    });
+    }, pageGuide.phoneticAudio);
   };
 
   // Execute recognized voice command or simulated spoken question
@@ -86,7 +86,7 @@ export const KisanVoiceGuideBar = ({
         setIsSpeaking(true);
         aiVoiceService.speakText(response.audioPrompt, langObj.speechCode, () => {
           setIsSpeaking(false);
-        });
+        }, response.phoneticAudioPrompt);
       }
       return;
     }
@@ -99,7 +99,7 @@ export const KisanVoiceGuideBar = ({
         setIsSpeaking(true);
         aiVoiceService.speakText(cmd.feedbackSpeech, langObj.speechCode, () => {
           setIsSpeaking(false);
-        });
+        }, cmd.phoneticSpeech);
       }
       setSpokenFeedback({
         type: 'action',
@@ -125,7 +125,7 @@ export const KisanVoiceGuideBar = ({
         setIsSpeaking(true);
         aiVoiceService.speakText(cmd.feedbackSpeech, langObj.speechCode, () => {
           setIsSpeaking(false);
-        });
+        }, cmd.phoneticSpeech);
       }
       setSpokenFeedback({
         type: 'action',
@@ -142,7 +142,7 @@ export const KisanVoiceGuideBar = ({
         setIsSpeaking(true);
         aiVoiceService.speakText(cmd.feedbackSpeech, langObj.speechCode, () => {
           setIsSpeaking(false);
-        });
+        }, cmd.phoneticSpeech);
       }
       setSpokenFeedback({
         type: 'language',

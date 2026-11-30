@@ -129,7 +129,7 @@ export const AIAssistantWidget = ({
           setIsSpeaking(true);
           aiVoiceService.speakText(actionResponseText, langObj.speechCode, () => {
             setIsSpeaking(false);
-          });
+          }, cmd.phoneticSpeech);
         }
         return;
       }
@@ -150,7 +150,7 @@ export const AIAssistantWidget = ({
         setIsSpeaking(true);
         aiVoiceService.speakText(response.audioPrompt, langObj.speechCode, () => {
           setIsSpeaking(false);
-        });
+        }, response.phoneticAudioPrompt);
       }
     }, 400);
   };

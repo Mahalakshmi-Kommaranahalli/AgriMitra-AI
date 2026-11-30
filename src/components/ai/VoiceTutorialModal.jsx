@@ -34,12 +34,16 @@ export const VoiceTutorialModal = ({ isOpen, onClose, onExecuteAction }) => {
     const audioText = getAudioPromptForStep(stepObj);
     if (!audioText) return;
 
+    const phoneticText = (stepObj.phoneticPrompt && stepObj.phoneticPrompt[currentLanguage])
+      || (stepObj.phoneticPrompt && stepObj.phoneticPrompt.en)
+      || null;
+
     aiVoiceService.stopSpeaking();
     setIsPlayingAudio(true);
 
     aiVoiceService.speakText(audioText, langObj.speechCode, () => {
       setIsPlayingAudio(false);
-    });
+    }, phoneticText);
   };
 
   // Play audio when modal opens or step changes

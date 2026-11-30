@@ -9,14 +9,36 @@ export class AIVoiceService {
     this.recordingTimeout = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     this.isListening = false;
+    this.currentUtterance = null;
+    this.speechTimeout = null;
+    this.cachedVoices = [];
 
     if (this.synth && typeof window !== 'undefined') {
-      window.speechSynthesis.onvoiceschanged = () => {
+      const loadVoices = () => {
         try {
-          this.synth.getVoices();
+          const v = this.synth.getVoices();
+          if (v && v.length > 0) {
+            this.cachedVoices = v;
+          }
         } catch (e) {}
       };
+      loadVoices();
+      if ('onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
     }
+  }
+
+  getAvailableVoices() {
+    if (!this.synth) return [];
+    let voices = [];
+    try {
+      voices = this.synth.getVoices() || [];
+    } catch (e) {}
+    if ((!voices || voices.length === 0) && this.cachedVoices.length > 0) {
+      voices = this.cachedVoices;
+    }
+    return voices;
   }
 
   isSpeechRecognitionSupported() {
@@ -183,58 +205,225 @@ export class AIVoiceService {
     this.isListening = false;
   }
 
-  speakText(text, speechCode = 'en-IN', onEnd) {
+  // Indic to Phonetic Speech Transliteration Engine
+  // Allows English synthesizers (Microsoft Ravi, Heera, David, Zira on Windows) to fluently speak Kannada, Hindi, Telugu, Tamil, Bengali, etc.
+  transliterateIndicToPhonetic(text) {
+    if (!text) return '';
+
+    const CHAR_MAPS = {
+      // Kannada: 0x0C80 - 0x0CFF
+      kn: {
+        start: 0x0C80, end: 0x0CFF,
+        vowels: {'\u0C85':'a','\u0C86':'aa','\u0C87':'i','\u0C88':'ee','\u0C89':'u','\u0C8A':'oo','\u0C8B':'ru','\u0C8E':'e','\u0C8F':'ee','\u0C90':'ai','\u0C92':'o','\u0C93':'oo','\u0C94':'au','\u0C81':'m','\u0C82':'m','\u0C83':'h'},
+        consonants: {'\u0C95':'k','\u0C96':'kh','\u0C97':'g','\u0C98':'gh','\u0C99':'ng','\u0C9A':'ch','\u0C9B':'chh','\u0C9C':'j','\u0C9D':'jh','\u0C9E':'ny','\u0C9F':'t','\u0CA0':'th','\u0CA1':'d','\u0CA2':'dh','\u0CA3':'n','\u0CA4':'th','\u0CA5':'thh','\u0CA6':'d','\u0CA7':'dh','\u0CA8':'n','\u0CAA':'p','\u0CAB':'ph','\u0CAC':'b','\u0CAD':'bh','\u0CAE':'m','\u0CAF':'y','\u0CB0':'r','\u0CB1':'r','\u0CB2':'l','\u0CB3':'l','\u0CB5':'v','\u0CB6':'sh','\u0CB7':'sh','\u0CB8':'s','\u0CB9':'h'},
+        matras: {'\u0CBE':'aa','\u0CBF':'i','\u0CC0':'ee','\u0CC1':'u','\u0CC2':'oo','\u0CC3':'ru','\u0CC6':'e','\u0CC7':'ee','\u0CC8':'ai','\u0CCA':'o','\u0CCB':'oo','\u0CCC':'au'},
+        halant: '\u0CCD'
+      },
+      // Devanagari (Hindi/Marathi): 0x0900 - 0x097F
+      hi: {
+        start: 0x0900, end: 0x097F,
+        vowels: {'\u0905':'a','\u0906':'aa','\u0907':'i','\u0908':'ee','\u0909':'u','\u090A':'oo','\u090B':'ri','\u090E':'e','\u090F':'ee','\u0910':'ai','\u0912':'o','\u0913':'oo','\u0914':'au','\u0901':'n','\u0902':'n','\u0903':'h'},
+        consonants: {'\u0915':'k','\u0916':'kh','\u0917':'g','\u0918':'gh','\u0919':'ng','\u091A':'ch','\u091B':'chh','\u091C':'j','\u091D':'jh','\u091E':'ny','\u091F':'t','\u0920':'th','\u0921':'d','\u0922':'dh','\u0923':'n','\u0924':'t','\u0925':'th','\u0926':'d','\u0927':'dh','\u0928':'n','\u092A':'p','\u092B':'ph','\u092C':'b','\u092D':'bh','\u092E':'m','\u092F':'y','\u0930':'r','\u0932':'l','\u0935':'v','\u0936':'sh','\u0937':'sh','\u0938':'s','\u0939':'h','\u0958':'q','\u0959':'kh','\u095A':'g','\u095B':'z','\u095C':'r','\u095D':'rh','\u095E':'f'},
+        matras: {'\u093E':'aa','\u093F':'i','\u0940':'ee','\u0941':'u','\u0942':'oo','\u0943':'ri','\u0947':'e','\u0948':'ai','\u094B':'o','\u094C':'au'},
+        halant: '\u094D'
+      },
+      // Telugu: 0x0C00 - 0x0C7F
+      te: {
+        start: 0x0C00, end: 0x0C7F,
+        vowels: {'\u0C05':'a','\u0C06':'aa','\u0C07':'i','\u0C08':'ee','\u0C09':'u','\u0C0A':'oo','\u0C0B':'ru','\u0C0E':'e','\u0C0F':'ee','\u0C10':'ai','\u0C12':'o','\u0C13':'oo','\u0C14':'au','\u0C01':'m','\u0C02':'m','\u0C03':'h'},
+        consonants: {'\u0C15':'k','\u0C16':'kh','\u0C17':'g','\u0C18':'gh','\u0C19':'ng','\u0C1A':'ch','\u0C1B':'chh','\u0C1C':'j','\u0C1D':'jh','\u0C1E':'ny','\u0C1F':'t','\u0C20':'th','\u0C21':'d','\u0C22':'dh','\u0C23':'n','\u0C24':'th','\u0C25':'thh','\u0C26':'d','\u0C27':'dh','\u0C28':'n','\u0C2A':'p','\u0C2B':'ph','\u0C2C':'b','\u0C2D':'bh','\u0C2E':'m','\u0C2F':'y','\u0C30':'r','\u0C31':'r','\u0C32':'l','\u0C33':'l','\u0C35':'v','\u0C36':'sh','\u0C37':'sh','\u0C38':'s','\u0C39':'h'},
+        matras: {'\u0C3E':'aa','\u0C3F':'i','\u0C40':'ee','\u0C41':'u','\u0C42':'oo','\u0C43':'ru','\u0C46':'e','\u0C47':'ee','\u0C48':'ai','\u0C4A':'o','\u0C4B':'oo','\u0C4C':'au'},
+        halant: '\u0C4D'
+      },
+      // Tamil: 0x0B80 - 0x0BFF
+      ta: {
+        start: 0x0B80, end: 0x0BFF,
+        vowels: {'\u0B85':'a','\u0B86':'aa','\u0B87':'i','\u0B88':'ee','\u0B89':'u','\u0B8A':'oo','\u0B8E':'e','\u0B8F':'ee','\u0B90':'ai','\u0B92':'o','\u0B93':'oo','\u0B94':'au','\u0B82':'m','\u0B83':'h'},
+        consonants: {'\u0B95':'k','\u0B99':'ng','\u0B9A':'ch','\u0B9C':'j','\u0B9E':'ny','\u0B9F':'t','\u0BA3':'n','\u0BA4':'th','\u0BA8':'n','\u0BA9':'n','\u0BAA':'p','\u0BAE':'m','\u0BAF':'y','\u0BB0':'r','\u0BB1':'r','\u0BB2':'l','\u0BB3':'l','\u0BB4':'zh','\u0BB5':'v','\u0BB7':'sh','\u0BB8':'s','\u0BB9':'h'},
+        matras: {'\u0BBE':'aa','\u0BBF':'i','\u0BC0':'ee','\u0BC1':'u','\u0BC2':'oo','\u0BC6':'e','\u0BC7':'ee','\u0BC8':'ai','\u0BCA':'o','\u0BCB':'oo','\u0BCC':'au'},
+        halant: '\u0BCD'
+      }
+    };
+
+    let res = '';
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      const code = c.charCodeAt(0);
+      let matched = false;
+
+      // Handle common Indic punctuation
+      if (c === '\u0964' || c === '\u0965') {
+        res += '. ';
+        continue;
+      }
+      if (c === '\u200C' || c === '\u200D' || c === '\uFEFF' || c === '\u200B') {
+        continue;
+      }
+
+      for (const k in CHAR_MAPS) {
+        const map = CHAR_MAPS[k];
+        if (code >= map.start && code <= map.end) {
+          if (map.consonants && map.consonants[c]) {
+            const base = map.consonants[c];
+            const next = text[i+1];
+            if (next && map.matras && map.matras[next]) {
+              res += base + map.matras[next];
+              i++;
+            } else if (next === map.halant) {
+              res += base;
+              i++;
+            } else {
+              res += base + 'a';
+            }
+            matched = true;
+            break;
+          } else if (map.vowels && map.vowels[c]) {
+            res += map.vowels[c];
+            matched = true;
+            break;
+          } else if (map.matras && map.matras[c]) {
+            res += map.matras[c];
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (!matched) res += c;
+    }
+    return res;
+  }
+
+  speakText(text, speechCode = 'en-IN', onEnd, phoneticFallbackText = null) {
+    if (!this.synth) {
+      if (onEnd) onEnd();
+      return;
+    }
+
+    if (this.speechTimeout) {
+      clearTimeout(this.speechTimeout);
+      this.speechTimeout = null;
+    }
+
+    try {
+      this.synth.cancel();
+      if (this.synth.paused) {
+        this.synth.resume();
+      }
+    } catch (e) {}
+
+    // 120ms delay is essential in Chromium/Brave to reset the internal audio queue after cancel()
+    this.speechTimeout = setTimeout(() => {
+      this.doSpeak(text, speechCode, onEnd, phoneticFallbackText, false);
+    }, 120);
+  }
+
+  doSpeak(text, speechCode = 'en-IN', onEnd, phoneticFallbackText = null, isFallbackRetry = false) {
     if (!this.synth) {
       if (onEnd) onEnd();
       return;
     }
 
     try {
-      this.synth.cancel(); // Stop any ongoing speech
-      if (this.synth.paused) {
-        this.synth.resume();
+      const langPrefix = (speechCode || 'en-IN').split('-')[0].toLowerCase();
+      const voices = this.getAvailableVoices();
+
+      // Preferred English Voice (prefer local SAPI voices like Microsoft David/Zira, or Ravi/Heera on Windows)
+      const englishVoice = 
+        voices.find(v => (v.lang.toLowerCase() === 'en-in' || v.name.toLowerCase().includes('ravi') || v.name.toLowerCase().includes('heera'))) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en') && (v.name.toLowerCase().includes('david') || v.name.toLowerCase().includes('zira') || v.localService)) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+        voices[0] || null;
+
+      // Check if system has a dedicated native voice for this regional language
+      let nativeVoice = null;
+      if (!isFallbackRetry && langPrefix !== 'en') {
+        nativeVoice = voices.find(v => 
+          v.lang.toLowerCase().startsWith(langPrefix) && 
+          !v.lang.toLowerCase().startsWith('en')
+        );
       }
 
-      // Remove markdown symbols for clean speech
-      const cleanText = (text || '')
-        .replace(/[*_#`~[\]]/g, '')
-        .replace(/₹/g, 'Rupees ')
-        .replace(/APMC/g, 'A P M C')
-        .replace(/ITC/g, 'I T C');
+      let textToSpeak = '';
+      let targetLang = 'en-US';
+      let selectedVoice = null;
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = 0.95; // comfortable cadence
-      utterance.pitch = 1.0;
-      utterance.lang = speechCode;
-
-      // Try finding a matching language voice
-      const voices = this.synth.getVoices();
-      if (voices && voices.length > 0) {
-        const langPrefix = speechCode.split('-')[0].toLowerCase();
-        const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix)) ||
-                             voices.find(v => v.lang.toLowerCase().includes('in'));
-
-        if (matchedVoice) {
-          utterance.voice = matchedVoice;
+      if (nativeVoice) {
+        // Native regional voice is installed (e.g. Android Chrome or Windows with native regional pack)
+        selectedVoice = nativeVoice;
+        targetLang = nativeVoice.lang;
+        textToSpeak = text || '';
+      } else {
+        // Speak using natural phonetic syllables so English synthesizers speak it clearly and audibly!
+        let rawPhonetic = phoneticFallbackText;
+        if (!rawPhonetic || rawPhonetic === text) {
+          rawPhonetic = this.transliterateIndicToPhonetic(text);
         }
+
+        let cleaned = (rawPhonetic || '')
+          .replace(/[\u0964\u0965]/g, '.')
+          .replace(/[\u200B-\u200D\uFEFF]/g, '')
+          .replace(/[*_#`~[\]]/g, '')
+          .replace(/₹/g, 'Rupees ')
+          .replace(/APMC/g, 'A P M C')
+          .replace(/ITC/g, 'I T C');
+
+        // Ensure any remaining Indic glyphs are transliterated
+        cleaned = this.transliterateIndicToPhonetic(cleaned);
+        // Strip any residual non-ASCII characters so Windows SAPI never fails
+        textToSpeak = cleaned.replace(/[^\x00-\x7F\s.,!?'"0-9-]/g, ' ').replace(/\s+/g, ' ').trim();
+
+        selectedVoice = englishVoice;
+        targetLang = englishVoice ? englishVoice.lang : 'en-US';
       }
 
-      if (onEnd) {
-        utterance.onend = onEnd;
+      if (!textToSpeak.trim()) {
+        if (onEnd) onEnd();
+        return;
       }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.rate = 0.90; // Natural pace for regional pronunciation
+      utterance.pitch = 1.0;
+      utterance.lang = targetLang;
+
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+
+      // Retain utterance reference in instance to prevent Chrome V8 garbage collection bug
+      this.currentUtterance = utterance;
+
+      utterance.onend = () => {
+        this.currentUtterance = null;
+        if (onEnd) onEnd();
+      };
+
       utterance.onerror = (e) => {
         console.warn('SpeechSynthesis error:', e);
+        this.currentUtterance = null;
+        // Automatic fallback: if native voice failed (e.g. Google network voice blocked by shields), retry with local voice!
+        if (!isFallbackRetry && nativeVoice && langPrefix !== 'en') {
+          console.log('Falling back to local phonetic speech engine');
+          this.doSpeak(phoneticFallbackText || text, 'en-US', onEnd, phoneticFallbackText, true);
+          return;
+        }
         if (onEnd) onEnd();
       };
 
       this.synth.speak(utterance);
     } catch (err) {
-      console.warn('speakText error:', err);
+      console.warn('doSpeak error:', err);
+      this.currentUtterance = null;
       if (onEnd) onEnd();
     }
   }
 
   stopSpeaking() {
+    if (this.speechTimeout) {
+      clearTimeout(this.speechTimeout);
+      this.speechTimeout = null;
+    }
+    this.currentUtterance = null;
     if (this.synth) {
       try {
         this.synth.cancel();
@@ -264,8 +453,25 @@ export class AIVoiceService {
     return q;
   }
 
+  wrapQueryResult(result, language) {
+    if (!result) return result;
+    if (result.audioPrompt && !result.phoneticAudioPrompt) {
+      if (language === 'en') {
+        result.phoneticAudioPrompt = result.audioPrompt;
+      } else {
+        result.phoneticAudioPrompt = this.transliterateIndicToPhonetic(result.audioPrompt);
+      }
+    }
+    return result;
+  }
+
   // Multilingual Intent Resolution & Contextual AI Advice
   processQuery(rawQuery, language = 'en', context = {}) {
+    const res = this.resolveQuery(rawQuery, language, context);
+    return this.wrapQueryResult(res, language);
+  }
+
+  resolveQuery(rawQuery, language = 'en', context = {}) {
     const q = this.normalizeQuery(rawQuery);
 
     // 1. WHEAT / ಗೋಧಿ / गेहूं (including phonetic "meet monday", "wheat rate", etc.)

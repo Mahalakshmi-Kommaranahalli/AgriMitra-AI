@@ -7,6 +7,7 @@ import { LiveBiddingRoom } from './components/bidding/LiveBiddingRoom';
 import { RewardRedemptionStore } from './components/rewards/RewardRedemptionStore';
 import { SmartLogisticsView } from './components/logistics/SmartLogisticsView';
 import { MarketIntelligenceDashboard } from './components/market/MarketIntelligenceDashboard';
+import { TransactionReportView } from './components/transactions/TransactionReportView';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { CreateListingModal } from './components/farmer/CreateListingModal';
 import { BuyerWalletModal } from './components/buyer/BuyerWalletModal';
@@ -108,6 +109,10 @@ export const App = () => {
 
         {activeTab === 'INTELLIGENCE' && (
           <MarketIntelligenceDashboard />
+        )}
+
+        {activeTab === 'TRANSACTIONS' && (
+          <TransactionReportView />
         )}
 
         {activeTab === 'ADMIN' && (

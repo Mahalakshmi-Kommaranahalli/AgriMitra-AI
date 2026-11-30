@@ -216,6 +216,7 @@ export const KisanVoiceGuideBar = ({
   // Farmer Question Catalog (Multilingual)
   const farmerQuestions = currentLanguage === 'kn' ? [
     { icon: '🍅', title: 'ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?', query: 'ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?', category: 'ಸಿಗ್ನೇಚರ್ ಧ್ವನಿ ಮಾರಾಟ 🏆' },
+    { icon: '🧾', title: 'ಸ್ವಯಂಚಾಲಿತ ಬಿಲ್‌ಗಳು ಮತ್ತು ವಹಿವಾಟು ವರದಿ (ಕೃಷಿ ಸಚಿವಾಲಯ)', query: 'ನನ್ನ ವಹಿವಾಟು ಬಿಲ್ ತೋರಿಸಿ', category: 'ಕೃಷಿ ಸಚಿವಾಲಯ 🏆' },
     { icon: '🛡️', title: 'ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ಮತ್ತು ಬೆಳೆ ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ?', query: 'ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ', category: 'ರೋಗ ನಿಯಂತ್ರಣ (उपाय)' },
     { icon: '🌾', title: 'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?', query: 'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?', category: 'ಮಂಡಿ ಬೆಲೆ' },
     { icon: '🧅', title: 'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?', query: 'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?', category: 'ಲೈವ್ ಬಿಡ್' },
@@ -225,6 +226,7 @@ export const KisanVoiceGuideBar = ({
     { icon: '🎧', title: 'ಅಗ್ರಿಮಿತ್ರ ಹೇಗೆ ಬಳಸುವುದು? (೫ ಹಂತದ ಟೂರ್)', query: 'ಕಲಿಸು', category: 'ಆಡಿಯೋ ಗೈಡ್' }
   ] : currentLanguage === 'hi' ? [
     { icon: '🍅', title: 'मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?', query: 'मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?', category: 'हस्ताक्षर फसल बिक्री 🏆' },
+    { icon: '🧾', title: 'स्वचालित डिजिटल बिल एवं लेन-देन रिपोर्ट (कृषि मंत्रालय)', query: 'मेरे लेनदेन और बिल दिखाएं', category: 'कृषि मंत्रालय 🏆' },
     { icon: '🛡️', title: 'गन्ने का तांबा रोग एवं फसल रोग नियंत्रण के उपाय?', query: 'गन्ने का तांबा रोग नियंत्रण उपाय', category: 'रोग नियंत्रण (उपाय)' },
     { icon: '🌾', title: 'गेहूं का आज का मंडी भाव क्या है?', query: 'गेहूं का आज का मंडी भाव क्या है?', category: 'मंडी भाव' },
     { icon: '🧅', title: 'प्याज की सबसे ऊंची लाइव बोली कौन सी है?', query: 'प्याज की सबसे अच्छी बोली कौन सी है?', category: 'लाइव बोली' },
@@ -234,6 +236,7 @@ export const KisanVoiceGuideBar = ({
     { icon: '🎧', title: 'एग्रीमित्र कैसे चलाएं? (5 चरण गाइड)', query: 'सीखना है', category: 'ऑडियो गाइड' }
   ] : [
     { icon: '🍅', title: 'I have 500 kg of tomatoes. Where can I sell them?', query: 'I have 500 kg of tomatoes. Where can I sell them?', category: 'Signature Voice Selling 🏆' },
+    { icon: '🧾', title: 'Automated Invoice & Transaction Reports (Ministry Challenge)', query: 'Show my transaction bills and invoices', category: 'Ministry Challenge 🏆' },
     { icon: '🛡️', title: 'Sugarcane rust & crop disease control remedies?', query: 'Sugarcane rust disease control remedies', category: 'Crop Doctor (Remedy)' },
     { icon: '🌾', title: 'What is today wheat Mandi rate?', query: 'Today Wheat Mandi rate?', category: 'Mandi Price' },
     { icon: '🧅', title: 'What is highest live bid on Onion?', query: 'What is the highest live bid on Onion?', category: 'Live Bids' },
@@ -242,10 +245,15 @@ export const KisanVoiceGuideBar = ({
     { icon: '🚚', title: 'Book Farm-Gate Pickup Truck', query: 'Book pickup truck', category: 'Logistics' },
     { icon: '🎧', title: 'How to use AgriMitra? (5-Step Tour)', query: 'Tutorial', category: 'Audio Tour' }
   ];
+    { icon: '📈', title: 'Go to Live Stock Bidding Floor', query: 'Go to Live Bidding', category: 'Bidding' },
+    { icon: '🚚', title: 'Book Farm-Gate Pickup Truck', query: 'Book pickup truck', category: 'Logistics' },
+    { icon: '🎧', title: 'How to use AgriMitra? (5-Step Tour)', query: 'Tutorial', category: 'Audio Tour' }
+  ];
 
   // Quick Chips in Bar
   const promptChips = currentLanguage === 'kn' ? [
     { label: '🍅 500 ಕೆಜಿ ಟೊಮೇಟೊ ಮಾರಾಟ', action: () => handleSelectVoicePrompt('ನನ್ನ ಬಳಿ 500 ಕೆಜಿ ಟೊಮೇಟೊ ಇದೆ. ಎಲ್ಲಿ ಮಾರಾಟ ಮಾಡಬಹುದು?') },
+    { label: '🧾 ಡಿಜಿಟಲ್ ಬಿಲ್‌ಗಳು & ವಹಿವಾಟು', action: () => handleSelectVoicePrompt('ನನ್ನ ವಹಿವಾಟು ಬಿಲ್ ತೋರಿಸಿ') },
     { label: '🛡️ ರೋಗ ನಿಯಂತ್ರಣ (ಉಪಾಯ)', action: () => handleSelectVoicePrompt('ಕಬ್ಬಿನ ತುಕ್ಕು ರೋಗ ನಿಯಂತ್ರಣ ಉಪಾಯ') },
     { label: 'ಈ ಪುಟವನ್ನು ವಿವರಿಸಿ', action: handleExplainCurrentPage },
     { label: 'ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ', action: () => handleSelectVoicePrompt('ಹೊಸ ಬೆಳೆ ಪಟ್ಟಿ ಮಾಡಿ') },
@@ -254,6 +262,7 @@ export const KisanVoiceGuideBar = ({
     { label: '೫ ಹಂತದ ಧ್ವನಿ ಟೂರ್', action: onOpenVoiceTour }
   ] : currentLanguage === 'hi' ? [
     { label: '🍅 500 किलो टमाटर कहाँ बेचें?', action: () => handleSelectVoicePrompt('मेरे पास 500 किलो टमाटर है, कहाँ बेच सकता हूँ?') },
+    { label: '🧾 डिजिटल बिल व लेनदेन', action: () => handleSelectVoicePrompt('मेरे लेनदेन और बिल दिखाएं') },
     { label: '🛡️ रोग नियंत्रण (उपाय)', action: () => handleSelectVoicePrompt('गन्ने का तांबा रोग नियंत्रण उपाय') },
     { label: 'इस पेज को समझाएं', action: handleExplainCurrentPage },
     { label: 'नई फसल दर्ज करें', action: () => handleSelectVoicePrompt('नई फसल दर्ज करें') },
@@ -262,6 +271,7 @@ export const KisanVoiceGuideBar = ({
     { label: '5-चरण गाइड', action: onOpenVoiceTour }
   ] : [
     { label: '🍅 Sell 500 kg Tomatoes', action: () => handleSelectVoicePrompt('I have 500 kg of tomatoes. Where can I sell them?') },
+    { label: '🧾 Digital Bills & Invoices', action: () => handleSelectVoicePrompt('Show my transaction bills and invoices') },
     { label: '🛡️ Disease Control (Remedy)', action: () => handleSelectVoicePrompt('Sugarcane rust disease control remedies') },
     { label: 'Explain this page', action: handleExplainCurrentPage },
     { label: 'List new crop produce', action: () => handleSelectVoicePrompt('List new crop produce') },

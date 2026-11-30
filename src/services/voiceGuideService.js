@@ -199,6 +199,39 @@ export const PAGE_GUIDES = {
       audioText: "இது நிர்வாகக் கட்டுப்பாட்டு பலகை.",
       phoneticAudio: "Idhu nirvaaga kattupaattu palagai."
     }
+  },
+
+  TRANSACTIONS: {
+    en: {
+      title: "Automated Invoices & Transaction Reports",
+      summary: "This is your official digital transaction ledger. Every time a crop is sold, an electronic bill is automatically created with zero commission, GST exemption, and full payout details. You can view, print, or download your invoices and reports anytime.",
+      audioText: "Welcome to your transactions ledger. Whenever you sell your crops, an official electronic bill and settlement receipt is automatically generated. Tap View Bill on any row to see or print your invoice, or tap Export to download a full report.",
+      phoneticAudio: "Welcome to your transactions ledger. Whenever you sell your crops, an official electronic bill and settlement receipt is automatically generated. Tap View Bill on any row to see or print your invoice, or tap Export to download a full report."
+    },
+    kn: {
+      title: "ಸ್ವಯಂಚಾಲಿತ ಬಿಲ್‌ಗಳು ಮತ್ತು ವಹಿವಾಟು ವರದಿ",
+      summary: "ಇದು ನಿಮ್ಮ ಅಧಿಕೃತ ಡಿಜಿಟಲ್ ವಹಿವಾಟು ದಾಖಲೆ. ನೀವು ಬೆಳೆಯನ್ನು ಮಾರಾಟ ಮಾಡಿದಾಗಲೆಲ್ಲಾ ಶೂನ್ಯ ಕಮಿಷನ್‌ನೊಂದಿಗೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಡಿಜಿಟಲ್ ಬಿಲ್ ಸಿದ್ಧವಾಗುತ್ತದೆ. ಬಿಲ್ ನೋಡಲು 'View Bill' ಒತ್ತಿರಿ.",
+      audioText: "ವಹಿವಾಟು ಮತ್ತು ಬಿಲ್ ಕೋಣೆಗೆ ಸುಸ್ವಾಗತ. ನೀವು ಬೆಳೆ ಮಾರಾಟ ಮಾಡಿದ ತಕ್ಷಣ ಸರ್ಕಾರಿ ಮಾನ್ಯತೆಯ ಡಿಜಿಟಲ್ ಬಿಲ್ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೃಷ್ಟಿಯಾಗುತ್ತದೆ. ಬಿಲ್ ನೋಡಲು ಅಥವಾ ಪ್ರಿಂಟ್ ಮಾಡಲು View Bill ಒತ್ತಿ.",
+      phoneticAudio: "Vahivaatu mathu bill kothanige suswaagatha. Neevu bele maarata maadidha thakshana sarkaari maanyatheya digital bill swayamchalithavaagi srushtiyaaguththe. Bill nodalu athavaa print maadalu View Bill otthi."
+    },
+    hi: {
+      title: "स्वचालित डिजिटल बिल एवं लेन-देन रिपोर्ट",
+      summary: "यह आपका आधिकारिक वित्तीय लेन-देन बहीखाता है। जब भी फसल बिकती है, शून्य कमीशन और जीएसटी छूट के साथ तुरंत पक्का डिजिटल बिल बन जाता है। बिल देखने के लिए 'View Bill' दबाएं।",
+      audioText: "यह आपका लेन-देन और डिजिटल बिल बहीखाता है। फसल बिकते ही तुरंत पक्का सरकारी रसीद व बिल तैयार हो जाता है। बिल देखने के लिए View Bill पर क्लिक करें या एक्सपोर्ट दबाकर पूरी रिपोर्ट डाउनलोड करें।",
+      phoneticAudio: "Yeh aapka len den aur digital bill bahi khaata hai. Fasal bikte hi turant pakka sarkaari raseed aur bill taiyar ho jaata hai. Bill dekhne ke liye View Bill par click karein ya Export dabakar poori report download karein."
+    },
+    te: {
+      title: "లావాదేవీలు & ఆటోమేటెడ్ బిల్లులు",
+      summary: "ఇది మీ అధికారిక డిజిటల్ లెడ్జర్. పంట అమ్మిన వెంటనే డిజిటల్ బిల్లు స్వయంచాలకంగా ఉత్పత్తి అవుతుంది. బిల్లు చూడటానికి 'View Bill' నొక్కండి.",
+      audioText: "ఇది మీ లావాదేవీల రికార్డు. పంట విక్రయించిన వెంటనే సున్నా కమీషన్‌తో డిజిటల్ బిల్లు సిద్ధమవుతుంది. బిల్లు చూడటానికి View Bill నొక్కండి.",
+      phoneticAudio: "Idhi mee laavaadeveela record. Panta vikrayinchina ventane shunya commission tho digital bill siddhamavuthundhi. Bill choodataaniki View Bill nokkandi."
+    },
+    ta: {
+      title: "பரிவர்த்தனை மற்றும் டிஜிட்டல் பில்கள்",
+      summary: "விளைபொருட்கள் விற்கப்பட்டவுடன் அரசு அங்கீகாரம் பெற்ற டிஜிட்டல் ரசீது தானாக உருவாகிறது. பில்லைப் பார்க்க 'View Bill' அழுத்தவும்.",
+      audioText: "வணக்கம்! நீங்கள் பயிர்களை விற்றதும் அதிகாரப்பூர்வ டிஜிட்டல் பில் தானாக உருவாகும். பில்லைப் பார்க்க View Bill பொத்தானை அழுத்தவும்.",
+      phoneticAudio: "Vanakkam! Neengal payirkalai vitrathum athigaarapoorva digital bill thaanaaga uruvaagum. Billai paarka View Bill button-ai azhuthavum."
+    }
   }
 };
 
@@ -516,6 +549,44 @@ export const parseVoiceCommand = (rawTranscript, language = 'en') => {
         : language === 'hi'
         ? "AI bhav poorvanumaan dashboard khola jaa raha hai."
         : "Opening AI Price Forecast & Market Intelligence."
+    };
+  }
+
+  // Transactions / Digital Bills / Invoices / Reports
+  if (
+    t.includes('bill') || 
+    t.includes('invoice') || 
+    t.includes('receipt') || 
+    t.includes('transaction') || 
+    t.includes('transactions') || 
+    t.includes('report') || 
+    t.includes('ledger') || 
+    t.includes('ಬಿಲ್') || 
+    t.includes('ವಹಿವಾಟು') || 
+    t.includes('ರಸೀದಿ') || 
+    t.includes('ವರದಿ') || 
+    t.includes('बिल') || 
+    t.includes('रसीद') || 
+    t.includes('लेनदेन') || 
+    t.includes('बहीखाता') ||
+    t.includes('లావాదేవీ') ||
+    t.includes('రసీదు') ||
+    t.includes('பில்') ||
+    t.includes('பரிவர்த்தனை')
+  ) {
+    return {
+      type: 'NAVIGATION',
+      tab: 'TRANSACTIONS',
+      feedbackSpeech: language === 'kn'
+        ? "ವಹಿವಾಟು ಹಾಗೂ ಸ್ವಯಂಚಾಲಿತ ಡಿಜಿಟಲ್ ಬಿಲ್‌ಗಳ ವಿಭಾಗವನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ. ನಿಮ್ಮ ಎಲ್ಲಾ ಮಾರಾಟ ರಸೀದಿಗಳು ಇಲ್ಲಿವೆ."
+        : language === 'hi'
+        ? "लेनदेन और स्वचालित डिजिटल बिल बहीखाता खोला जा रहा है। आपके सभी बिक्री बिल यहाँ उपलब्ध हैं।"
+        : "Opening your automated invoices and transaction ledger. All your official crop sale receipts and settlement bills are recorded here.",
+      phoneticSpeech: language === 'kn'
+        ? "Vahivaatu haagu swayamchalitha digital billgala vibhaagavannu thereyalaaguthadhe. Nimma ella maarata raseedhigalu illive."
+        : language === 'hi'
+        ? "Len den aur swachalit digital bill bahi khaata khola jaa raha hai. Aapke sabhi bikri bill yahan uplabdh hain."
+        : "Opening your automated invoices and transaction ledger."
     };
   }
 

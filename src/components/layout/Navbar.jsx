@@ -15,7 +15,9 @@ import {
   Check,
   ChevronDown,
   Search,
-  Headphones
+  Headphones,
+  Receipt,
+  FileText
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SCHEDULED_LANGUAGES } from '../../languages/languagesData';
@@ -123,16 +125,16 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
               </button>
 
               <button
-                onClick={() => setActiveTab('STORE')}
+                onClick={() => setActiveTab('TRANSACTIONS')}
                 className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeTab === 'STORE'
+                  activeTab === 'TRANSACTIONS'
                     ? 'bg-emerald-700 text-white shadow-sm'
                     : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
                 }`}
-                title="Agri Store & Loyalty Rewards"
+                title="Automated Invoices & Transaction Reports"
               >
-                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                <span>Store</span>
+                <Receipt className="w-3.5 h-3.5 shrink-0" />
+                <span>Transactions</span>
               </button>
 
               <button
@@ -159,6 +161,19 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Forecast</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('STORE')}
+                className={`flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  activeTab === 'STORE'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-700 hover:text-emerald-800 hover:bg-slate-200/70'
+                }`}
+                title="Agri Store & Loyalty Rewards"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>Store</span>
               </button>
 
               <button
@@ -381,6 +396,17 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
           </button>
           
           <button
+            onClick={() => setActiveTab('TRANSACTIONS')}
+            className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+              activeTab === 'TRANSACTIONS' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:bg-slate-200'
+            }`}
+            title="Automated Invoices & Transaction Reports"
+          >
+            <Receipt className="w-3.5 h-3.5" />
+            <span>{t('navTransactions') || 'Transactions'}</span>
+          </button>
+          
+          <button
             onClick={() => setActiveTab('STORE')}
             className={`flex items-center space-x-1 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 transition-colors ${
               activeTab === 'STORE' ? 'bg-emerald-700 text-white shadow-xs' : 'hover:bg-slate-200'
@@ -423,10 +449,10 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
       </header>
 
       {/* Mobile Bottom Navigation Bar (Fixed for Mobile Screens < sm: 640px) */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 py-1 px-1 flex items-center justify-around shadow-2xl safe-bottom w-full">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-md border-t border-slate-200 py-1 px-0.5 flex items-center justify-around shadow-2xl safe-bottom w-full">
         <button
           onClick={() => setActiveTab('MARKET')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
             activeTab === 'MARKET' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
@@ -436,7 +462,7 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
 
         <button
           onClick={() => setActiveTab('BIDDING')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors relative ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors relative ${
             activeTab === 'BIDDING' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
@@ -446,8 +472,19 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
         </button>
 
         <button
+          onClick={() => setActiveTab('TRANSACTIONS')}
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
+            activeTab === 'TRANSACTIONS' ? 'text-emerald-700 font-black' : 'text-slate-500'
+          }`}
+          title="Invoices & Reports"
+        >
+          <Receipt className="w-4 h-4 mb-0.5 shrink-0" />
+          <span className="truncate">Bills</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('STORE')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
             activeTab === 'STORE' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
@@ -457,7 +494,7 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
 
         <button
           onClick={() => setActiveTab('LOGISTICS')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
             activeTab === 'LOGISTICS' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
@@ -467,7 +504,7 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
 
         <button
           onClick={() => setActiveTab('INTELLIGENCE')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
             activeTab === 'INTELLIGENCE' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >
@@ -477,7 +514,7 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
 
         <button
           onClick={() => setActiveTab('ADMIN')}
-          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-1 rounded-xl text-[10px] font-bold transition-colors ${
+          className={`flex-1 min-w-0 flex flex-col items-center justify-center py-1 px-0.5 rounded-lg text-[9.5px] font-bold transition-colors ${
             activeTab === 'ADMIN' ? 'text-emerald-700 font-black' : 'text-slate-500'
           }`}
         >

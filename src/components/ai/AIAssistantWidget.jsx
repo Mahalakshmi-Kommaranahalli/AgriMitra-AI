@@ -1,0 +1,330 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Bot, 
+  Mic, 
+  MicOff, 
+  Volume2, 
+  VolumeX, 
+  Send, 
+  X, 
+  Sparkles, 
+  Minimize2, 
+  Maximize2,
+  HelpCircle,
+  TrendingUp,
+  Award,
+  Globe2
+} from 'lucide-react';
+import { useApp } from '../../context/AppContext';
+import { aiVoiceService } from '../../services/aiVoiceService';
+
+export const AIAssistantWidget = () => {
+  const { currentLanguage, langObj, t } = useApp();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [inputQuery, setInputQuery] = useState('');
+  
+  // Message history
+  const [messages, setMessages] = useState([
+    {
+      id: 1,
+      sender: 'ai',
+      text: `${langObj.greeting}\nI am AgriMitra, your intelligent 22-language agricultural advisor. Ask me anything about crop prices, live stock-market bids, or redeeming loyalty points in your regional dialect!`,
+      timestamp: 'Just now'
+    }
+  ]);
+
+  const messagesEndRef = useRef(null);
+
+  // Update greeting when language switches
+  useEffect(() => {
+    setMessages(prev => [
+      ...prev,
+      {
+        id: Date.now(),
+        sender: 'ai',
+        text: `${langObj.greeting} (Language switched to ${langObj.native} - ${langObj.name})`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }
+    ]);
+  }, [currentLanguage]);
+
+  useEffect(() => {
+    if (isOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
+
+  const handleSend = (queryToSend) => {
+    const text = queryToSend || inputQuery;
+    if (!text.trim()) return;
+
+    // Add user message
+    const userMsg = {
+      id: Date.now(),
+      sender: 'user',
+      text: text,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages(prev => [...prev, userMsg]);
+    setInputQuery('');
+
+    // Process AI response
+    setTimeout(() => {
+      const response = aiVoiceService.processQuery(text, currentLanguage);
+      const aiMsg = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: response.text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      setMessages(prev => [...prev, aiMsg]);
+
+      // Speak response out loud if enabled
+      if (ttsEnabled && response.audioPrompt) {
+        setIsSpeaking(true);
+        aiVoiceService.speakText(response.audioPrompt, langObj.speechCode, () => {
+          setIsSpeaking(false);
+        });
+      }
+    }, 400);
+  };
+
+  const toggleListening = () => {
+    if (isListening) {
+      aiVoiceService.stopListening();
+      setIsListening(false);
+    } else {
+      setIsListening(true);
+      aiVoiceService.startListening(
+        langObj.speechCode,
+        (transcript) => {
+          setIsListening(false);
+          setInputQuery(transcript);
+          handleSend(transcript);
+        },
+        (error) => {
+          setIsListening(false);
+          console.warn('Voice recognition notice:', error);
+        },
+        () => {
+          setIsListening(false);
+        }
+      );
+    }
+  };
+
+  const quickPills = currentLanguage === 'kn' ? [
+    'ಗೋಧಿಯ ಇಂದಿನ ಮಂಡಿ ದರ ಎಷ್ಟು?',
+    'ಈರುಳ್ಳಿಗೆ ಬಂದಿರುವ ಗರಿಷ್ಠ ಬಿಡ್ ಯಾವುದು?',
+    'ಲೈವ್ ಬಿಡ್ಡಿಂಗ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?',
+    'ರಿವಾರ್ಡ್ ಪಾಯಿಂಟ್‌ಗಳನ್ನು ಬಳಸುವುದು ಹೇಗೆ?'
+  ] : currentLanguage === 'hi' ? [
+    'गेहूं का आज का भाव?',
+    'प्याज की सबसे अच्छी बोली कौन सी है?',
+    'लाइव बोली कैसे काम करती है?',
+    'रिवॉर्ड पॉइंट्स कैसे रिडीम करें?'
+  ] : [
+    'Today Wheat Mandi rate?',
+    'What is the highest live bid on Onion?',
+    'How does live stock bidding work?',
+    'How to redeem reward points for farm tools?'
+  ];
+
+  return (
+    <>
+      {/* Floating Activation Button */}
+      {!isOpen && (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="fixed bottom-16 sm:bottom-6 right-3 sm:right-6 z-40 flex items-center space-x-2 bg-gradient-to-r from-emerald-700 via-emerald-600 to-green-600 hover:from-emerald-800 hover:to-green-700 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-2xl border-2 border-white/40 transition-all duration-300 hover:scale-105 group"
+          title="Open AgriMitra Multilingual AI Assistant"
+        >
+          <div className="relative shrink-0">
+            <img 
+              src="/agrimitra-logo.jpg" 
+              alt="AgriMitra AI" 
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover ring-2 ring-white/70 shadow-sm"
+            />
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping"></span>
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white"></span>
+          </div>
+          <div className="text-left hidden sm:block">
+            <div className="text-xs font-black leading-none">AgriMitra AI</div>
+            <div className="text-[10px] text-emerald-100 font-medium">22 Indian Languages + Voice</div>
+          </div>
+        </button>
+      )}
+
+      {/* Expanded Interactive Chat Modal / Widget */}
+      {isOpen && (
+        <div className="fixed bottom-16 sm:bottom-6 right-2 sm:right-6 z-50 w-[calc(100vw-16px)] sm:w-[420px] h-[540px] max-h-[78vh] bg-white rounded-3xl shadow-2xl border border-emerald-900/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-200">
+          
+          {/* Header */}
+          <div className="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 text-white p-4 flex items-center justify-between border-b border-emerald-700/50">
+            <div className="flex items-center space-x-3">
+              <div className="relative shrink-0">
+                <img 
+                  src="/agrimitra-logo.jpg" 
+                  alt="AgriMitra AI" 
+                  className="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-400/60 shadow-inner"
+                />
+                {isSpeaking && (
+                  <span className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse border-2 border-white"></span>
+                )}
+              </div>
+              <div>
+                <h3 className="font-extrabold text-sm flex items-center gap-1.5">
+                  <span>AgriMitra AI Assistant</span>
+                  <span className="text-[10px] bg-emerald-700 text-emerald-200 px-1.5 py-0.5 rounded font-mono">
+                    {langObj.native}
+                  </span>
+                </h3>
+                <p className="text-[11px] text-emerald-200 flex items-center gap-1">
+                  <span>Voice enabled</span>
+                  <span>•</span>
+                  <span>Mandi & Bidding Expert</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-1">
+              {/* TTS Mute toggle */}
+              <button
+                onClick={() => {
+                  setTtsEnabled(!ttsEnabled);
+                  if (ttsEnabled) aiVoiceService.stopSpeaking();
+                }}
+                className={`p-2 rounded-xl text-xs transition-colors ${
+                  ttsEnabled ? 'text-emerald-200 hover:bg-emerald-700/60' : 'text-slate-400 hover:bg-emerald-700/60'
+                }`}
+                title={ttsEnabled ? 'Voice responses active (Click to mute)' : 'Voice responses muted (Click to enable)'}
+              >
+                {ttsEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+
+              <button
+                onClick={() => {
+                  aiVoiceService.stopSpeaking();
+                  aiVoiceService.stopListening();
+                  setIsOpen(false);
+                }}
+                className="p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Chat Messages Stream */}
+          <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60">
+            {messages.map(msg => {
+              const isAi = msg.sender === 'ai';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex items-start space-x-2 ${isAi ? 'justify-start' : 'justify-end'}`}
+                >
+                  {isAi && (
+                    <div className="w-7 h-7 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 text-xs font-bold mt-1 shadow-xs">
+                      🤖
+                    </div>
+                  )}
+
+                  <div className={`max-w-[85%] rounded-2xl p-3.5 text-xs shadow-xs leading-relaxed whitespace-pre-wrap ${
+                    isAi
+                      ? 'bg-white text-slate-800 border border-slate-200/90'
+                      : 'bg-emerald-700 text-white font-medium'
+                  }`}>
+                    {msg.text}
+                    <div className={`text-[9px] mt-1 text-right ${isAi ? 'text-slate-400' : 'text-emerald-200'}`}>
+                      {msg.timestamp}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Suggestion Pills */}
+          <div className="p-2 bg-white border-t border-slate-100 flex items-center space-x-1.5 overflow-x-auto scrollbar-none">
+            {quickPills.map((pill, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSend(pill)}
+                className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-[11px] font-semibold shrink-0 transition-colors"
+              >
+                {pill}
+              </button>
+            ))}
+          </div>
+
+          {/* Voice & Text Input Bar */}
+          <div className="p-3 bg-white border-t border-slate-200">
+            {isListening ? (
+              <div className="flex items-center justify-between p-3 bg-rose-50 border border-rose-300 rounded-2xl animate-pulse">
+                <div className="flex items-center space-x-2 text-rose-700 text-xs font-bold">
+                  <span className="w-3 h-3 bg-rose-600 rounded-full animate-ping"></span>
+                  <span>Listening in {langObj.name} ({langObj.native})... Speak now</span>
+                </div>
+                <button
+                  onClick={toggleListening}
+                  className="p-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold"
+                >
+                  Stop
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="flex items-center space-x-2"
+              >
+                {/* Voice Recognition Mic Button */}
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  className={`p-3 rounded-2xl text-white transition-all shadow-md shrink-0 ${
+                    isListening
+                      ? 'bg-rose-600 animate-pulse'
+                      : 'bg-emerald-700 hover:bg-emerald-800 hover:scale-105 active:scale-95'
+                  }`}
+                  title={`Click to speak in ${langObj.name}`}
+                >
+                  <Mic className="w-5 h-5" />
+                </button>
+
+                {/* Text input */}
+                <input
+                  type="text"
+                  value={inputQuery}
+                  onChange={(e) => setInputQuery(e.target.value)}
+                  placeholder={`Ask in ${langObj.native} or English...`}
+                  className="flex-1 px-3.5 py-2.5 text-xs rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50 font-medium"
+                />
+
+                {/* Send button */}
+                <button
+                  type="submit"
+                  disabled={!inputQuery.trim()}
+                  className="p-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white transition-colors shrink-0 shadow-sm"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            )}
+          </div>
+
+        </div>
+      )}
+    </>
+  );
+};

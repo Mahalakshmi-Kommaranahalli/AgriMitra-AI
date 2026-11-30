@@ -1,0 +1,165 @@
+// Prisma Schema for AgriMitra AI
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Farmer {
+  id                String            @id @default(uuid())
+  name              String
+  phone             String            @unique
+  location          String
+  state             String
+  preferredLanguage String            @default("en")
+  rewardPoints      Int               @default(0)
+  isVerified        Boolean           @default(true)
+  rating            Float             @default(5.0)
+  createdAt         DateTime          @default(now())
+  listings          ProduceListing[]
+  transactions      Transaction[]
+  storeOrders       StoreOrder[]
+
+  @@map("farmers")
+}
+
+model Buyer {
+  id            String            @id @default(uuid())
+  name          String
+  companyName   String
+  phone         String            @unique
+  gstin         String?           @unique
+  walletBalance Float             @default(0.0)
+  isVerified    Boolean           @default(true)
+  rating        Float             @default(5.0)
+  createdAt     DateTime          @default(now())
+  bids          Bid[]
+  transactions  Transaction[]
+  walletLedger  BuyerWalletLedger[]
+
+  @@map("buyers")
+}
+
+model Crop {
+  id           String           @id
+  code         String           @unique
+  nameEn       String
+  nameKn       String
+  nameHi       String
+  category     String
+  standardUnit String           @default("Quintal")
+  listings     ProduceListing[]
+
+  @@map("crops")
+}
+
+model ProduceListing {
+  id                   String        @id @default(uuid())
+  farmerId             String
+  farmer               Farmer        @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  cropId               String
+  crop                 Crop          @relation(fields: [cropId], references: [id])
+  cropName             String
+  variety              String
+  quantityQuintals     Float
+  qualityGrade         String        @default("Grade A")
+  moisturePercentage   Float?
+  harvestDate          DateTime
+  location             String
+  minPricePerQuintal   Float
+  expectedPricePerQuintal Float
+  currentHighestBid    Float
+  status               String        @default("ACTIVE")
+  listedAt             DateTime      @default(now())
+  expiresAt            DateTime
+  bids                 Bid[]
+  transactions         Transaction[]
+
+  @@map("produce_listings")
+}
+
+model Bid {
+  id                String         @id @default(uuid())
+  listingId         String
+  listing           ProduceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId           String
+  buyer             Buyer          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  amountPerQuintal  Float
+  totalAmount       Float
+  status            String         @default("LEADING")
+  createdAt         DateTime       @default(now())
+
+  @@map("bids")
+}
+
+model Transaction {
+  id                          String         @id @default(uuid())
+  listingId                   String?
+  listing                     ProduceListing? @relation(fields: [listingId], references: [id])
+  farmerId                    String
+  farmer                      Farmer         @relation(fields: [farmerId], references: [id])
+  buyerId                     String
+  buyer                       Buyer          @relation(fields: [buyerId], references: [id])
+  cropName                    String
+  quantityQuintals            Float
+  unitPrice                   Float
+  totalAmount                 Float
+  platformCommission          Float          @default(0.0)
+  farmerRewardPointsAwarded   Int            @default(0)
+  invoiceNumber               String         @unique
+  settledAt                   DateTime       @default(now())
+  status                      String         @default("SETTLED")
+
+  @@map("transactions")
+}
+
+model BuyerWalletLedger {
+  id                     String    @id @default(uuid())
+  buyerId                String
+  buyer                  Buyer     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  type                   String    // CREDIT or DEBIT
+  amount                 Float
+  description            String
+  balanceAfter           Float
+  referenceTransactionId String?
+  status                 String    @default("SUCCESS")
+  createdAt              DateTime  @default(now())
+
+  @@map("buyer_wallet_ledger")
+}
+
+model EquipmentProduct {
+  id                   String       @id
+  name                 String
+  category             String
+  brand                String
+  mrp                  Float
+  offerPrice           Float
+  maxPointsRedeemable  Int
+  pointValueRupees     Float        @default(10.0)
+  imageUrl             String
+  stockQuantity        Int          @default(50)
+  rating               Float        @default(4.9)
+  orders               StoreOrder[]
+
+  @@map("equipment_products")
+}
+
+model StoreOrder {
+  id              String           @id @default(uuid())
+  farmerId        String
+  farmer          Farmer           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  productId       String
+  product         EquipmentProduct @relation(fields: [productId], references: [id])
+  pointsRedeemed  Int
+  discountAmount  Float
+  finalPricePaid  Float
+  status          String           @default("CONFIRMED")
+  createdAt       DateTime         @default(now())
+
+  @@map("store_orders")
+}

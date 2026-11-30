@@ -177,7 +177,7 @@ export const VoiceTutorialModal = ({ isOpen, onClose, onExecuteAction }) => {
                   <>
                     <Volume2 className="w-4 h-4 text-emerald-700" />
                     <span>
-                      {currentLanguage === 'kn' ? '🔊 ಮತ್ತೆ ಕೇಳಿ (Listen Again)' : '🔊 Listen to Audio Guide'}
+                      {currentLanguage === 'kn' ? 'ಮತ್ತೆ ಕೇಳಿ (Listen Again)' : 'Listen to Audio Guide'}
                     </span>
                   </>
                 )}

@@ -6,6 +6,14 @@ export class AIVoiceService {
     this.recognition = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     this.isListening = false;
+
+    if (this.synth && typeof window !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        try {
+          this.synth.getVoices();
+        } catch (e) {}
+      };
+    }
   }
 
   isSpeechRecognitionSupported() {
@@ -13,31 +21,13 @@ export class AIVoiceService {
     return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
 
-  async requestMicrophonePermission() {
-    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        // Immediately release tracks so mic is freed for recognition
-        stream.getTracks().forEach(track => track.stop());
-        return { success: true };
-      } catch (err) {
-        return { 
-          success: false, 
-          errorType: err.name || 'PermissionDenied',
-          message: err.message 
-        };
-      }
-    }
-    return { success: true }; // Fallback if mediaDevices not available
-  }
-
-  async startListening(speechCode = 'en-IN', onResult, onError, onEnd, onInterim) {
+  startListening(speechCode = 'en-IN', onResult, onError, onEnd, onInterim) {
     if (typeof window === 'undefined') return;
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       if (onError) {
-        onError('NOT_SUPPORTED', 'Speech recognition is not supported in this browser. Please use Chrome, Edge, or text input.');
+        onError('NOT_SUPPORTED', 'Speech recognition is not supported in this browser. Please use Chrome, Edge, or click the quick voice prompts below!');
       }
       return;
     }
@@ -45,20 +35,6 @@ export class AIVoiceService {
     // Stop any existing session
     this.stopListening();
 
-    // 1. Explicitly request microphone access to trigger browser permission dialog
-    const permResult = await this.requestMicrophonePermission();
-    if (!permResult.success) {
-      if (onError) {
-        if (permResult.errorType === 'NotAllowedError' || permResult.errorType === 'PermissionDeniedError') {
-          onError('NOT_ALLOWED', 'Microphone permission was blocked. Please click the microphone icon in your browser address bar and choose "Allow".');
-        } else {
-          onError('HARDWARE_ERROR', 'No working microphone found. Please connect or unmute your microphone.');
-        }
-      }
-      return;
-    }
-
-    // 2. Freshly instantiate SpeechRecognition for each session
     try {
       this.recognition = new SpeechRecognition();
       this.recognition.lang = speechCode;
@@ -103,19 +79,19 @@ export class AIVoiceService {
         switch (event.error) {
           case 'not-allowed':
           case 'service-not-allowed':
-            userMessage = 'Microphone permission blocked. Please allow microphone access in your browser settings (or lock icon in address bar).';
+            userMessage = 'Microphone permission blocked. Please allow microphone in your browser address bar, or use the quick voice prompts below.';
             break;
           case 'network':
-            userMessage = 'Speech recognition network service unavailable (Brave Shields or offline). You can use the quick voice prompt buttons below!';
+            userMessage = 'Speech recognition network service blocked by browser privacy shields (e.g. Brave Shields). You can click any voice prompt below to hear spoken audio!';
             break;
           case 'no-speech':
-            userMessage = 'No speech detected. Please speak closer to your microphone or click again to retry.';
+            userMessage = 'No speech detected. Please speak closer to your microphone or click any question below.';
             break;
           case 'audio-capture':
-            userMessage = 'No microphone device detected. Please verify your microphone is plugged in and enabled.';
+            userMessage = 'No microphone device detected. Please verify your microphone is connected, or click any voice prompt below.';
             break;
           default:
-            userMessage = `Voice recognition error: ${event.error}`;
+            userMessage = `Voice recognition error (${event.error}). You can use the quick voice prompts below!`;
         }
 
         if (onError) onError(event.error, userMessage);
@@ -129,7 +105,7 @@ export class AIVoiceService {
       this.recognition.start();
     } catch (err) {
       this.isListening = false;
-      if (onError) onError('EXCEPTION', err.message || 'Failed to start voice recognition');
+      if (onError) onError('EXCEPTION', err.message || 'Failed to start voice recognition. Please use the quick voice prompts below!');
     }
   }
 
@@ -144,38 +120,61 @@ export class AIVoiceService {
   }
 
   speakText(text, speechCode = 'en-IN', onEnd) {
-    if (!this.synth) return;
-
-    this.synth.cancel(); // Stop any ongoing speech
-
-    // Remove markdown symbols for clean speech
-    const cleanText = text.replace(/[*_#`~[\]]/g, '').replace(/₹/g, 'Rupees ');
-
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.rate = 0.95; // comfortable cadence
-    utterance.pitch = 1.0;
-
-    // Try finding a matching language voice
-    const voices = this.synth.getVoices();
-    const langPrefix = speechCode.split('-')[0].toLowerCase();
-    const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix)) ||
-                         voices.find(v => v.lang.toLowerCase().includes('in'));
-
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
-    }
-    utterance.lang = speechCode;
-
-    if (onEnd) {
-      utterance.onend = onEnd;
+    if (!this.synth) {
+      if (onEnd) onEnd();
+      return;
     }
 
-    this.synth.speak(utterance);
+    try {
+      this.synth.cancel(); // Stop any ongoing speech
+      if (this.synth.paused) {
+        this.synth.resume();
+      }
+
+      // Remove markdown symbols for clean speech
+      const cleanText = (text || '')
+        .replace(/[*_#`~[\]]/g, '')
+        .replace(/₹/g, 'Rupees ')
+        .replace(/APMC/g, 'A P M C')
+        .replace(/ITC/g, 'I T C');
+
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.rate = 0.95; // comfortable cadence
+      utterance.pitch = 1.0;
+      utterance.lang = speechCode;
+
+      // Try finding a matching language voice
+      const voices = this.synth.getVoices();
+      if (voices && voices.length > 0) {
+        const langPrefix = speechCode.split('-')[0].toLowerCase();
+        const matchedVoice = voices.find(v => v.lang.toLowerCase().startsWith(langPrefix)) ||
+                             voices.find(v => v.lang.toLowerCase().includes('in'));
+
+        if (matchedVoice) {
+          utterance.voice = matchedVoice;
+        }
+      }
+
+      if (onEnd) {
+        utterance.onend = onEnd;
+      }
+      utterance.onerror = (e) => {
+        console.warn('SpeechSynthesis error:', e);
+        if (onEnd) onEnd();
+      };
+
+      this.synth.speak(utterance);
+    } catch (err) {
+      console.warn('speakText error:', err);
+      if (onEnd) onEnd();
+    }
   }
 
   stopSpeaking() {
     if (this.synth) {
-      this.synth.cancel();
+      try {
+        this.synth.cancel();
+      } catch (e) {}
     }
   }
 

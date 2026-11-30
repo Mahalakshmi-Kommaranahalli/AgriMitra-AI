@@ -14,7 +14,8 @@ import {
   Globe2,
   Check,
   ChevronDown,
-  Search
+  Search,
+  Headphones
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SCHEDULED_LANGUAGES } from '../../languages/languagesData';
@@ -178,7 +179,7 @@ export const Navbar = ({ onOpenWallet, onOpenNewListing, onOpenAuth, onOpenVoice
                   className="flex items-center space-x-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950 text-xs font-bold transition-all shadow-xs cursor-pointer hover:scale-103"
                   title="5-Step Audio Tour for Farmers"
                 >
-                  <span className="text-xs">🎧</span>
+                  <Headphones className="w-3.5 h-3.5 text-emerald-800" />
                   <span className="hidden sm:inline font-bold">
                     {currentLanguage === 'kn' ? 'ಧ್ವನಿ ಗೈಡ್' : currentLanguage === 'hi' ? 'आवाज गाइड' : 'Voice Guide'}
                   </span>

@@ -6,40 +6,119 @@ export class AIVoiceService {
     this.recognition = null;
     this.synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     this.isListening = false;
-    this.initRecognition();
   }
 
-  initRecognition() {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        this.recognition = new SpeechRecognition();
-        this.recognition.continuous = false;
-        this.recognition.interimResults = false;
+  isSpeechRecognitionSupported() {
+    if (typeof window === 'undefined') return false;
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  async requestMicrophonePermission() {
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Immediately release tracks so mic is freed for recognition
+        stream.getTracks().forEach(track => track.stop());
+        return { success: true };
+      } catch (err) {
+        return { 
+          success: false, 
+          errorType: err.name || 'PermissionDenied',
+          message: err.message 
+        };
       }
     }
+    return { success: true }; // Fallback if mediaDevices not available
   }
 
-  startListening(speechCode = 'en-IN', onResult, onError, onEnd) {
-    if (!this.recognition) {
-      if (onError) onError('Speech recognition is not supported in this browser. Please use text input or Chrome/Edge.');
+  async startListening(speechCode = 'en-IN', onResult, onError, onEnd, onInterim) {
+    if (typeof window === 'undefined') return;
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      if (onError) {
+        onError('NOT_SUPPORTED', 'Speech recognition is not supported in this browser. Please use Chrome, Edge, or text input.');
+      }
       return;
     }
 
+    // Stop any existing session
+    this.stopListening();
+
+    // 1. Explicitly request microphone access to trigger browser permission dialog
+    const permResult = await this.requestMicrophonePermission();
+    if (!permResult.success) {
+      if (onError) {
+        if (permResult.errorType === 'NotAllowedError' || permResult.errorType === 'PermissionDeniedError') {
+          onError('NOT_ALLOWED', 'Microphone permission was blocked. Please click the microphone icon in your browser address bar and choose "Allow".');
+        } else {
+          onError('HARDWARE_ERROR', 'No working microphone found. Please connect or unmute your microphone.');
+        }
+      }
+      return;
+    }
+
+    // 2. Freshly instantiate SpeechRecognition for each session
     try {
+      this.recognition = new SpeechRecognition();
       this.recognition.lang = speechCode;
+      this.recognition.continuous = false;
+      this.recognition.interimResults = true;
+      this.recognition.maxAlternatives = 1;
+
+      let finalResultCaptured = false;
+
       this.recognition.onstart = () => {
         this.isListening = true;
       };
 
       this.recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        if (onResult) onResult(transcript);
+        let interimText = '';
+        let finalText = '';
+
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript;
+          } else {
+            interimText += transcript;
+          }
+        }
+
+        if (interimText && onInterim) {
+          onInterim(interimText);
+        }
+
+        if (finalText && !finalResultCaptured) {
+          finalResultCaptured = true;
+          this.isListening = false;
+          if (onResult) onResult(finalText.trim());
+        }
       };
 
       this.recognition.onerror = (event) => {
         this.isListening = false;
-        if (onError) onError(event.error);
+        let userMessage = 'Voice recognition error';
+        
+        switch (event.error) {
+          case 'not-allowed':
+          case 'service-not-allowed':
+            userMessage = 'Microphone permission blocked. Please allow microphone access in your browser settings (or lock icon in address bar).';
+            break;
+          case 'network':
+            userMessage = 'Speech recognition network service unavailable (Brave Shields or offline). You can use the quick voice prompt buttons below!';
+            break;
+          case 'no-speech':
+            userMessage = 'No speech detected. Please speak closer to your microphone or click again to retry.';
+            break;
+          case 'audio-capture':
+            userMessage = 'No microphone device detected. Please verify your microphone is plugged in and enabled.';
+            break;
+          default:
+            userMessage = `Voice recognition error: ${event.error}`;
+        }
+
+        if (onError) onError(event.error, userMessage);
       };
 
       this.recognition.onend = () => {
@@ -50,15 +129,18 @@ export class AIVoiceService {
       this.recognition.start();
     } catch (err) {
       this.isListening = false;
-      if (onError) onError(err.message);
+      if (onError) onError('EXCEPTION', err.message || 'Failed to start voice recognition');
     }
   }
 
   stopListening() {
-    if (this.recognition && this.isListening) {
-      this.recognition.stop();
-      this.isListening = false;
+    if (this.recognition) {
+      try {
+        this.recognition.abort();
+      } catch (e) {}
+      this.recognition = null;
     }
+    this.isListening = false;
   }
 
   speakText(text, speechCode = 'en-IN', onEnd) {

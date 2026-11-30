@@ -13,16 +13,19 @@ import {
   HelpCircle,
   TrendingUp,
   Award,
-  Globe2
+  Globe2,
+  AlertCircle
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { aiVoiceService } from '../../services/aiVoiceService';
 
 export const AIAssistantWidget = () => {
-  const { currentLanguage, langObj, t } = useApp();
+  const { currentLanguage, langObj, t, showToast } = useApp();
 
   const [isOpen, setIsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [interimText, setInterimText] = useState('');
+  const [micNotice, setMicNotice] = useState(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [inputQuery, setInputQuery] = useState('');
@@ -99,21 +102,31 @@ export const AIAssistantWidget = () => {
     if (isListening) {
       aiVoiceService.stopListening();
       setIsListening(false);
+      setInterimText('');
     } else {
       setIsListening(true);
+      setInterimText('');
+      setMicNotice(null);
+
       aiVoiceService.startListening(
         langObj.speechCode,
         (transcript) => {
           setIsListening(false);
+          setInterimText('');
           setInputQuery(transcript);
           handleSend(transcript);
         },
-        (error) => {
+        (errorCode, userMessage) => {
           setIsListening(false);
-          console.warn('Voice recognition notice:', error);
+          setInterimText('');
+          setMicNotice({ code: errorCode, message: userMessage });
         },
         () => {
           setIsListening(false);
+          setInterimText('');
+        },
+        (interim) => {
+          setInterimText(interim);
         }
       );
     }
@@ -252,33 +265,89 @@ export const AIAssistantWidget = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Suggestion Pills */}
-          <div className="p-2 bg-white border-t border-slate-100 flex items-center space-x-1.5 overflow-x-auto scrollbar-none">
-            {quickPills.map((pill, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSend(pill)}
-                className="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-[11px] font-semibold shrink-0 transition-colors"
-              >
-                {pill}
-              </button>
-            ))}
+          {/* Quick Suggestion Pills / Instant Voice Prompts */}
+          <div className="p-2.5 bg-slate-50 border-t border-slate-200">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5 px-0.5">
+              <span className="flex items-center gap-1 text-emerald-800">
+                <Sparkles className="w-3 h-3 text-amber-500" />
+                Quick Voice Prompts (Click to ask & speak):
+              </span>
+              <span className="text-[10px] text-slate-400">Audio Answers 🔊</span>
+            </div>
+            <div className="flex items-center space-x-1.5 overflow-x-auto scrollbar-none pb-0.5">
+              {quickPills.map((pill, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSend(pill)}
+                  className="px-2.5 py-1 bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200/80 hover:border-emerald-400 rounded-full text-[11px] font-semibold shrink-0 transition-all shadow-2xs hover:scale-102 active:scale-98 cursor-pointer flex items-center gap-1"
+                >
+                  <span>🎙️</span>
+                  <span>{pill}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Voice & Text Input Bar */}
           <div className="p-3 bg-white border-t border-slate-200">
-            {isListening ? (
-              <div className="flex items-center justify-between p-3 bg-rose-50 border border-rose-300 rounded-2xl animate-pulse">
-                <div className="flex items-center space-x-2 text-rose-700 text-xs font-bold">
-                  <span className="w-3 h-3 bg-rose-600 rounded-full animate-ping"></span>
-                  <span>Listening in {langObj.name} ({langObj.native})... Speak now</span>
+            
+            {/* Microphone Permission / Status Notice */}
+            {micNotice && (
+              <div className="mb-2.5 p-2.5 bg-amber-50 border border-amber-300 rounded-2xl text-xs text-amber-900 flex items-start space-x-2 animate-in fade-in duration-150">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <p className="font-semibold text-[11px] leading-tight">{micNotice.message}</p>
+                  <p className="text-[10px] text-amber-700 mt-0.5">
+                    💡 You can also type in any language or click the quick voice prompts above to hear spoken audio!
+                  </p>
                 </div>
-                <button
-                  onClick={toggleListening}
-                  className="p-1.5 bg-rose-600 text-white rounded-xl text-xs font-bold"
+                <button 
+                  onClick={() => setMicNotice(null)}
+                  className="text-amber-600 hover:text-amber-900 text-xs font-bold px-1"
+                  title="Dismiss"
                 >
-                  Stop
+                  ✕
                 </button>
+              </div>
+            )}
+
+            {isListening ? (
+              <div className="p-3 bg-gradient-to-r from-rose-50 via-rose-100/60 to-amber-50 border-2 border-rose-400 rounded-2xl shadow-md space-y-2 animate-in zoom-in-95 duration-150">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2 text-rose-700 text-xs font-bold">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-600"></span>
+                    </span>
+                    <span>Listening in {langObj.native} ({langObj.name})...</span>
+                  </div>
+
+                  {/* Equalizer Waveform Animation */}
+                  <div className="flex items-end space-x-1 h-4">
+                    <span className="w-1 bg-rose-500 rounded-full animate-bounce [animation-delay:0.1s] h-3"></span>
+                    <span className="w-1 bg-rose-600 rounded-full animate-bounce [animation-delay:0.3s] h-4"></span>
+                    <span className="w-1 bg-rose-500 rounded-full animate-bounce [animation-delay:0.2s] h-2"></span>
+                    <span className="w-1 bg-rose-700 rounded-full animate-bounce [animation-delay:0.4s] h-4"></span>
+                  </div>
+
+                  <button
+                    onClick={toggleListening}
+                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer transition-colors"
+                  >
+                    Done
+                  </button>
+                </div>
+
+                <div className="text-xs text-slate-700 font-medium bg-white/90 p-2 rounded-xl border border-rose-200 min-h-[32px] flex items-center">
+                  {interimText ? (
+                    <span>
+                      <strong className="text-rose-600 font-bold mr-1">Heard:</strong>
+                      "{interimText}"
+                    </span>
+                  ) : (
+                    <span className="text-slate-400 italic text-[11px]">Speak your question clearly into your microphone...</span>
+                  )}
+                </div>
               </div>
             ) : (
               <form
@@ -292,14 +361,11 @@ export const AIAssistantWidget = () => {
                 <button
                   type="button"
                   onClick={toggleListening}
-                  className={`p-3 rounded-2xl text-white transition-all shadow-md shrink-0 ${
-                    isListening
-                      ? 'bg-rose-600 animate-pulse'
-                      : 'bg-emerald-700 hover:bg-emerald-800 hover:scale-105 active:scale-95'
-                  }`}
-                  title={`Click to speak in ${langObj.name}`}
+                  className="p-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white transition-all shadow-md shrink-0 hover:scale-105 active:scale-95 cursor-pointer relative group"
+                  title={`Click to speak in ${langObj.name} (${langObj.native})`}
                 >
                   <Mic className="w-5 h-5" />
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white"></span>
                 </button>
 
                 {/* Text input */}
@@ -315,7 +381,7 @@ export const AIAssistantWidget = () => {
                 <button
                   type="submit"
                   disabled={!inputQuery.trim()}
-                  className="p-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white transition-colors shrink-0 shadow-sm"
+                  className="p-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white transition-colors shrink-0 shadow-sm cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                 </button>
